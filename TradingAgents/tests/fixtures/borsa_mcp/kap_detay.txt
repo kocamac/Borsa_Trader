@@ -1,0 +1,41 @@
+OK 5479
+## metadata
+market: bist
+symbols: 6b16445802cc4f6e7349dc82
+timestamp: 2026-12-09T10:30:34.426269
+source: mynet
+successful_count: 1
+failed_count: 0
+news_id: 6b16445802cc4f6e7349dc82
+title: KOÇ HOLDİNG A.Ş. Finansal Duran Varlık Edinimi 7 Aralık 2026
+
+# KOÇ HOLDİNG A.Ş. Finansal Duran Varlık Edinimi 7 Aralık 2026
+
+Finansal Duran Varlık Edinimi
+
+![](data:image/png;base64...)
+
+|  |  |
+| --- | --- |
+| [CONSOLIDATION\_METHOD\_TITLE] | [CONSOLIDATION\_METHOD] |
+
+|  |  |
+| --- | --- |
+| İlgili Şirketler  Related Companies | [] |
+| İlgili Fonlar  Related Funds | [] |
+|  |  |  |
+| --- | --- | --- |
+|  | | |
+| Türkçe  Turkish | İngilizce  English |
+|  |
+| oda\_NoncurrentFinancialAssetAcquisitionAbstract| |  | |  |  |  |  | | --- | --- | --- | --- | | Finansal Duran Varlık Edinimi | Noncurrent Financial Asset Acquisition |  |  | |  |  |
+| oda\_UpdateAnnouncementFlag| |  | |  |  |  |  |  | | --- | --- | --- | --- | --- | |  | Yapılan Açıklama Güncelleme mi? | Update Notification Flag |  |  | | Evet (Yes) | Evet (Yes) |
+| oda\_CorrectionAnnouncementFlag| |  | |  |  |  |  |  | | --- | --- | --- | --- | --- | |  | Yapılan Açıklama Düzeltme mi? | Correction Notification Flag |  |  | | Hayır (No) | Hayır (No) |
+| oda\_DateOfThePreviousNotificationAboutTheSameSubject| |  | |  |  |  |  |  | | --- | --- | --- | --- | --- | |  | Konuya İlişkin Daha Önce Yapılan Açıklamanın Tarihi | Date Of The Previous Notification About The Same Subject |  |  | | 01.12.2026 | 01.12.2026 |
+| oda\_DelayedAnnouncementFlag| |  | |  |  |  |  |  | | --- | --- | --- | --- | --- | |  | Yapılan Açıklama Ertelenmiş Bir Açıklama mı? | Postponed Notification Flag |  |  | | Hayır (No) | Hayır (No) |
+| oda\_AnnouncementContentSection| |  | |  |  |  |  |  | | --- | --- | --- | --- | --- | |  | Bildirim İçeriği | Announcement Content |  |  | |  |  |
+| oda\_BoardDecisionDateForAcquisition| |  | |  |  |  |  |  |  | | --- | --- | --- | --- | --- | --- | |  |  | Edinime İlişkin Yönetim Kurulu Karar Tarihi | Board Decision Date for Acquisition |  |  | | 23/11/2026 | 23/11/2026 |
+| oda\_WereMajorityOfIndependentBoardMembersApprovedTheBoardDecisionForAcquisition| |  | |  |  |  |  |  |  | | --- | --- | --- | --- | --- | --- | |  |  | Alıma İlişkin Yönetim Kurulu Kararında Bağımsız Üyelerin Çoğunluğunun Onayı Var mı? | Were Majority of Independent Board Members' Approved the Board Decision for Acquisition |  |  | | Evet | Yes |
+| oda\_TitleOfNoncurrentFinancialAssetAcquired| |  | |  |  |  |  |  |  | | --- | --- | --- | --- | --- | --- | |  |  | Edinilen Finansal Duran Varlığın Ünvanı | Title of Non-current Financial Asset Acquired |  |  | | Güntner Group GmbH ("Güntner") | Güntner Group GmbH ("Güntner") |
+| oda\_FieldOfActivityNoncurrentFinancialAssetWhoseSharesWereAcquired| |  | |  |  |  |  |  |  | | --- | --- | --- | --- | --- | --- | |  |  | Edinilen Finansal Duran Varlığın Faaliyet Konusu | Field of Activity of Non-current Financial Asset whose Shares were being Acquired |  |  | | Veri merkezleri dâhil muhtelif ticari ve endüstriyel tesisler için ısı değiştirici ve soğutma sistemleri geliştirilmesi, üretimi ve satışı | Development, production and sale of heat exchange and cooling systems for various commercial and industrial facilities, including data centers. |
+| oda\_CapitalOfNoncurrentFinancialAsset| |  | |  |  |  |  |  |  | | --- | --- | --- | --- | --- | --- | |  |  | Edinilen Finansal Duran Varlığın Sermayesi | Capital of Noncurrent Financial Asset |  |  | | Güntner'in nominal sermayesi 2

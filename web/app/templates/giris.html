@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Giriş{% endblock %}
+{% block body %}
+<section class="card narrow">
+  <h1>Giriş</h1>
+  <form id="login-form" autocomplete="off">
+    <label>Parola <input type="password" id="password" required autofocus></label>
+    <button type="submit" class="primary">Giriş yap</button>
+    <p id="login-msg" class="msg err" hidden></p>
+  </form>
+</section>
+{% endblock %}

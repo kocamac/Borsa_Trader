@@ -1,0 +1,73 @@
+# Borsa Trader: TradingAgents + yerel Borsa MCP + web arayuzu. Calistirilacak tek compose dosyasi budur.
+# Anahtarlarin yazildigi tek yer kok .env dosyasidir (.env.example'dan kopyalanir).
+name: borsa-trader
+
+services:
+  borsa-mcp:
+    build:
+      context: ./borsa-mcp
+      dockerfile: ../docker/borsa-mcp.Dockerfile
+      additional_contexts:
+        dockerdir: ./docker
+    image: borsa-mcp:local
+    restart: unless-stopped
+    environment:
+      - PORT=8000
+      - LOG_LEVEL=info
+      - EVDS_API_KEY=${EVDS_API_KEY:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      # Statement scrapes run on worker threads (borsa-mcp/local-nonblocking.patch), so /health answers
+      # even in the middle of a 150 s scrape; an ordinary short check is enough again.
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health', timeout=4).raise_for_status()"]
+      interval: 15s
+      timeout: 6s
+      start_period: 40s
+      retries: 4
+
+  tradingagents:
+    build: ./TradingAgents
+    # Kosu basina calisir (analiz.ps1 -> 'docker compose run'); 'docker compose up -d' konteyner acmasin.
+    scale: 0
+    # Sirayla okunur: sonraki dosya oncekini ezer (.env varsayilanlari ezebilsin diye).
+    env_file:
+      - ./docker/tradingagents.defaults.env
+      - path: ./.env
+        required: false
+    environment:
+      - BORSA_MCP_URL=http://borsa-mcp:8000/mcp/
+    volumes:
+      - ./data:/home/appuser/.tradingagents
+    tty: true
+    stdin_open: true
+    depends_on:
+      borsa-mcp:
+        condition: service_healthy
+
+  web:
+    # Web arayuzu (docs/web/RAPOR_WEB.md). TradingAgents imaji uzerine kurulur; docker soketi YOK.
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      additional_contexts:
+        base: service:tradingagents
+    env_file:
+      - ./docker/tradingagents.defaults.env
+      - ./docker/surum.env
+      - path: ./.env
+        required: false
+    environment:
+      - BORSA_MCP_URL=http://borsa-mcp:8000/mcp/
+      - EVDS_API_KEY=${EVDS_API_KEY:-}
+      - WEB_BIND=${WEB_BIND:-127.0.0.1}
+      - WEB_PASSWORD=${WEB_PASSWORD:-}
+    volumes:
+      - ./data:/home/appuser/.tradingagents
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:8080:8080"
+    restart: unless-stopped
+    # borsa-mcp saglikli olmasa da arayuz acilir (yalniz baslama sirasi): condition service_started.
+    depends_on:
+      borsa-mcp:
+        condition: service_started

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Karar takibi{% endblock %}
+{% block body %}
+<h1>Karar takibi</h1>
+<p class="muted">Yalnız fiyat verisiyle hesaplanır (yapay zekâ yok). Getiri: analiz günündeki kapanıştan sonrasına; kıyas BIST için XU100, ABD için SPY. BIST için ayrıca USD bazlı getiri gösterilir. Bu sayfa bir çıkarım yapmaz, yalnız rakamları gösterir.</p>
+<section class="card" id="trackcounts">
+  <strong>{{ track_counts.counted }}</strong> koşu hesaba giriyor · <strong>{{ track_counts.excluded }}</strong> koşu dışarıda (veri kalitesi ya da elle) · <strong>{{ track_counts.superseded }}</strong> koşu aynı gün için sonraki koşu sayıldığından sayılmıyor (toplam {{ track_counts.total }}).
+  <a class="button" href="/takip{{ '' if show_excluded else '?hepsi=1' }}">{{ 'Yalnız sayılanları göster' if show_excluded else 'Dışarıdakileri de göster' }}</a>
+  <p class="muted small">Kural: aynı hisse ve aynı analiz tarihi için yalnız son tamamlanmış koşu sayılır. Veri güveni "Düşük" olan ve çekirdek kalemleri (fiyat, bilanço, gelir tablosu) yedek kaynaktan gelen koşular varsayılan olarak hesap dışıdır; satırda nedeni yazar, isterseniz dahil edebilirsiniz.</p>
+</section>
+{% if not rows %}
+<section class="card muted-box">Hesaba giren koşu yok. {% if not show_excluded %}Dışarıdaki koşuları görmek için yukarıdaki düğmeyi kullanın.{% else %}İlk analizlerden sonra burada görünür.{% endif %}</section>
+{% endif %}
+<h2>Karara göre özet</h2>
+<div class="scroll"><table class="tbl">
+<thead><tr><th>Karar</th><th>Koşu</th><th>Şimdi</th>{% for h in horizons %}<th>{{ h }} ay</th>{% endfor %}</tr></thead><tbody>
+{% for g in summary %}
+<tr><td><span class="badge g-{{ g.group }}">{{ g.label }}</span></td><td class="num">{{ g.n }}</td>
+{% for key in ['now'] + (horizons|list) %}
+ {% set c = g.cols[key] %}
+ <td class="num">{% if c.n %}{{ c.ret | pct }}<br><span class="muted">alfa {{ c.alpha | pct if c.alpha is not none else '–' }} · n={{ c.n }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+{% for g in summary %}{% if g.small and g.n %}<p class="msg warn">{{ g.label }} grubunda {{ g.n }} koşu var: örnek az, sonuç çıkarmak için erken (en az {{ min_sample }} koşu gerekir).</p>{% endif %}{% endfor %}
+
+<h2>Puan bandına göre özet</h2>
+{% if not bands %}<p class="muted">Hesaba giren, skor kartı olan koşu yok.</p>{% endif %}
+{% for v in bands %}
+<h3>Skor kartı sürümü {{ v.version }} <span class="muted small">(farklı sürümler birlikte özetlenmez)</span></h3>
+<div class="scroll"><table class="tbl band-table">
+<thead><tr><th>Bant</th><th>Koşu</th><th>Şimdi</th>{% for h in horizons %}<th>{{ h }} ay</th>{% endfor %}</tr></thead><tbody>
+{% for b in v.entries %}
+<tr><td><span class="badge {{ 'err' if b.band == 'Veri yetersiz' else 'b-' ~ (b.band | replace(' ', '-')) }}">{{ b.band }}</span></td><td class="num">{{ b.n }}</td>
+{% for key in ['now'] + (horizons|list) %}{% set c = b.cols[key] %}
+ <td class="num">{% if c.n %}{{ c.ret | pct }}<br><span class="muted">alfa {{ c.alpha | pct if c.alpha is not none else '–' }} · n={{ c.n }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% for b in v.entries %}{% if b.small %}<p class="msg warn">{{ b.band }} bandında {{ b.n }} koşu var: örnek az (en az {{ min_sample }} koşu gerekir).</p>{% endif %}{% endfor %}
+{% endfor %}
+
+<h2>Koşu koşu</h2>
+<div class="scroll"><table class="tbl" id="tracking">
+<thead><tr><th>Tarih</th><th>Hisse</th><th>Karar</th><th>Puan</th><th>Giriş</th><th>Şimdi</th><th>Getiri</th><th>Alfa</th><th>USD bazlı</th>{% for h in horizons %}<th>{{ h }} ay</th>{% endfor %}<th>Takip</th></tr></thead><tbody>
+{% for r in rows %}
+<tr class="{{ 'dim' if r.track_state != 'sayilir' }}">
+ <td><a href="/rapor/{{ r.dir }}">{{ r.analysis_date | date }}</a></td><td><a href="/hisse/{{ r.ticker }}">{{ r.ticker }}</a></td>
+ <td><span class="badge g-{{ r.group or 'yok' }}">{{ r.rating | rating }}</span></td>
+ <td class="num">{% if r.sc_total is not none %}{{ r.sc_total }} <span class="muted small">{{ r.sc_band }}</span>{% else %}<span class="muted">puan yok</span>{% endif %}</td>
+ {% if r.state != 'ok' %}<td colspan="{{ 5 + horizons|length }}" class="muted">veri yok</td>
+ {% else %}
+ <td class="num">{{ r.entry | num }}</td><td class="num">{{ r.now | num }}</td>
+ <td class="num">{{ r.now_ret | pct }}</td><td class="num">{{ r.now_alpha | pct if r.now_alpha is not none else '–' }}</td>
+ <td class="num">{{ r.now_usd | pct if r.now_usd is not none else ('–' if r.market == 'bist' else 'yok') }}</td>
+ {% for h in horizons %}{% set x = r.horizons[h] %}
+ <td class="num">{% if x.state == 'ok' %}{{ x.ret | pct }}<br><span class="muted">{{ ('alfa ' ~ (x.alpha | pct)) if x.alpha is not none else 'alfa –' }}{{ (' · USD ' ~ (x.usd | pct)) if x.usd is not none }}</span>
+ {% elif x.state == 'bekleniyor' %}<span class="muted">bekleniyor<br>{{ x.date | date }}</span>{% else %}<span class="muted">veri yok</span>{% endif %}</td>
+ {% endfor %}
+ {% endif %}
+ <td>{% if r.track_state == 'sayilir' %}<span class="badge ok">sayılır</span>{% if r.track_reason %}<br><span class="muted small">{{ r.track_reason }}</span>{% endif %}
+   <button type="button" class="link track-btn" data-dir="{{ r.dir }}" data-mode="exclude">Takipten çıkar</button>
+   {% elif r.track_state == 'yerine' %}<span class="badge dim">yerine sonraki</span><br><span class="muted small">{{ r.track_reason }}</span>
+   {% else %}<span class="badge warn">dışarıda</span><br><span class="muted small">{{ r.track_reason }}</span>
+   {% if r.can_include %}<button type="button" class="link track-btn" data-dir="{{ r.dir }}" data-mode="include">Yine de dahil et</button>{% endif %}{% endif %}
+   {% if r.track_manual %}<button type="button" class="link track-btn" data-dir="{{ r.dir }}" data-mode="auto">Geri al</button>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+# Calisma verisi ve gizli bilgi depoya girmez.
+/data/
+.env
+*.env
+!.env.example
+!docker/tradingagents.defaults.env
+!docker/surum.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/
+*.tmp
+*.log

@@ -1,0 +1,29 @@
+## metadata
+market: bist
+symbols: 6b16ce8e02cc4f6e7349e349
+timestamp: 2026-12-09T11:55:59.256821
+source: mynet
+successful_count: 1
+failed_count: 0
+news_id: 6b16ce8e02cc4f6e7349e349
+title: TÜRKİYE İŞ BANKASI A.Ş. İhraç Tavanına İlişkin Bildirim 7 Aralık 2026
+
+# TÜRKİYE İŞ BANKASI A.Ş. İhraç Tavanına İlişkin Bildirim 7 Aralık 2026
+
+İhraç Tavanına İlişkin Bildirim
+
+|  |  |  |  |  |  |  |  |  |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| |  |  | | --- | --- | | Özet Bilgi | Yurtiçi Sermaye Benzeri Borçlanma Aracı İhracı SPK Onayı | | Yapılan Açıklama Güncelleme mi ? | Evet | | Yapılan Açıklama Düzeltme mi ? | Hayır | | Yapılan Açıklama Ertelenmiş Bir Açıklama mı ? | Hayır | |
+| |  | | --- | |  | |
+| |  |  | | --- | --- | | Yetkili Organ Karar Tarihi | 30.10.2026 | | İhraç Tavanı Tutarı | 30.000.000.000 | | Para Birimi | TRY | | İhraç Tavanı Kıymet Türü | Sermaye Benzeri Borçlanma Aracı | | Satış Türü | Nitelikli Yatırımcıya Satış | | Yurt İçi / Yurt Dışı | Yurt İçi | | SPK Başvuru Tarihi | 04.11.2026 | | SPK Başvuru Sonucu | ONAY | | SPK Onay Tarihi | 03.12.2026 | | İhraç Tavanı Son Geçerlilik Tarihi | 03.12.2027 | |
+| Ek Açıklamalar |
+| İlgi: 30.10.2026, 04.11.2026 ve 04.12.2026 tarihli açıklamalarımız. İlgide kayıtlı Özel Durum Açıklamalarımızda belirtilen borçlanma aracı ihraç tavanına ilişkin olarak Sermaye Piyasası Kurulu tarafından onaylanan İhraç Belgesi ve Başvuru Formu ekte yer almaktadır. |
+| |  | | --- | | Eklenen Dökümanlar | | |  |  | | --- | --- | | EK: 1 | 2026 - Başvuru Formu Eki.pdf | | EK: 2 | 2026 - Başvuru Formu (SBT).pdf | | EK: 3 | Türkiye İş Bankası SBT İhraç Belgesi.pdf | | |
+
+summary: İhraç Tavanına İlişkin Bildirim
+source: KAP
+url: https://finans.mynet.com/borsa/haberdetay/6b16ce8e02cc4f6e7349e349/
+published_date: 
+page: 1
+total_pages: 1

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Arşiv{% endblock %}
+{% block body %}
+<h1>Arşiv{% if single %} · {{ single }}{% endif %}</h1>
+<form class="card filters" method="get" action="/arsiv">
+  <label>Hisse <input name="ticker" value="{{ f.ticker }}" placeholder="KCHOL.IS" maxlength="15"></label>
+  <label>Piyasa <select name="market"><option value="">Tümü</option><option value="bist" {{ 'selected' if f.market == 'bist' }}>BIST</option><option value="us" {{ 'selected' if f.market == 'us' }}>ABD</option></select></label>
+  <label>Karar <select name="karar"><option value="">Tümü</option>{% for g in ('Al','Tut','Sat') %}<option value="{{ g }}" {{ 'selected' if f.karar == g }}>{{ g | glabel }}</option>{% endfor %}</select></label>
+  <label>Bant <select name="bant"><option value="">Tümü</option>{% for b in bands %}<option value="{{ b }}" {{ 'selected' if f.bant == b }}>{{ b }}</option>{% endfor %}</select></label>
+  <label>Veri güveni <select name="guven"><option value="">Tümü</option>{% for c in confs %}<option value="{{ c }}" {{ 'selected' if f.guven == c }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Başlangıç <input type="date" name="bas" value="{{ f.bas }}"></label>
+  <label>Bitiş <input type="date" name="bit" value="{{ f.bit }}"></label>
+  <label class="check"><input type="checkbox" name="gizli" value="1" {{ 'checked' if f.gizli }}> Gizlenenleri de göster</label>
+  <button type="submit" class="primary">Süz</button>
+</form>
+{% if not rows %}
+<section class="card muted-box">Gösterilecek koşu yok. {% if f.ticker or f.market or f.karar or f.bas or f.bit or f.bant or f.guven %}Süzgeçleri gevşetin.{% else %}İlk analizi <a href="/">Yeni analiz</a> sayfasından başlatın; komut satırından (analiz.ps1) yapılan koşular da burada görünür.{% endif %}</section>
+{% else %}
+<div class="scroll"><table class="tbl" id="archive">
+<thead><tr>
+ {% macro th(col, label) %}<th><a href="?{{ {'ticker': f.ticker, 'market': f.market, 'karar': f.karar, 'bas': f.bas, 'bit': f.bit, 'gizli': f.gizli, 'bant': f.bant, 'guven': f.guven, 'sirala': col, 'yon': ('artan' if f.sirala == col and f.yon != 'artan' else 'azalan')} | urlencode }}">{{ label }}{{ ' ▲' if f.sirala == col and f.yon == 'artan' }}{{ ' ▼' if f.sirala == col and f.yon != 'artan' }}</a></th>{% endmacro %}
+ {{ th('created_at','Tarih') }}{{ th('ticker','Hisse') }}<th>Piyasa</th>{{ th('rating','Karar') }}{{ th('sc_total','Puan') }}{{ th('sc_band','Bant') }}{{ th('sc_conf','Güven') }}{{ th('target','Hedef') }}{{ th('checks_count','Uyarı') }}<th>Veri kapsamı</th><th>Takip</th>{{ th('tokens_in','Token') }}{{ th('seconds','Süre') }}<th></th>
+</tr></thead><tbody>
+{% for r in rows %}
+<tr class="{{ 'dim' if r.hidden or (r.verdict and r.verdict.state == 'yerine') }}">
+ <td><a href="/rapor/{{ r.dir }}">{{ r.created_at | dt }}</a></td>
+ <td><a href="/hisse/{{ r.ticker }}">{{ r.ticker }}</a></td>
+ <td>{{ 'BIST' if r.market == 'bist' else 'ABD' }}</td>
+ <td><span class="badge g-{{ r.group or 'yok' }}">{{ r.rating | rating }}</span></td>
+ <td class="num">{% if r.sc_total is not none %}{{ r.sc_total }}{% if r.sc_uncertainty %}<span class="muted small"> ±{{ r.sc_uncertainty }}</span>{% endif %}{% else %}<span class="muted">puan yok</span>{% endif %}</td>
+ <td>{% if r.sc_band %}<span class="badge {{ 'err' if r.sc_band == 'Veri yetersiz' else 'b-' ~ (r.sc_band | replace(' ', '-')) }}">{{ r.sc_band }}</span>{% else %}–{% endif %}</td>
+ <td>{% if r.sc_conf %}<span class="badge c-{{ r.sc_conf }}">{{ r.sc_conf }}</span>{% else %}–{% endif %}</td>
+ <td class="num">{{ r.target | num if r.target is not none else '–' }}</td>
+ <td class="num">{% if r.checks_count %}<span class="badge warn">{{ r.checks_count }}</span>{% else %}0{% endif %}</td>
+ <td>{% if r.missing_count %}<span class="badge err">{{ r.missing_count }} eksik</span> {% endif %}{% if r.backup_count %}<span class="badge warn">{{ r.backup_count }} yedek</span>{% endif %}{% if not r.missing_count and not r.backup_count %}tam{% endif %}</td>
+ <td>{% if r.verdict %}{% if r.verdict.state == 'sayilir' %}<span class="badge ok">sayılır</span>{% elif r.verdict.state == 'yerine' %}<span class="badge dim" title="{{ r.verdict.reason }}">yerine sonraki</span>{% else %}<span class="badge warn" title="{{ r.verdict.reason }}">dışarıda</span>{% endif %}
+   {% if r.verdict.state == 'sayilir' %}<button type="button" class="link track-btn" data-dir="{{ r.dir }}" data-mode="exclude">Çıkar</button>{% elif r.verdict.state == 'disarida' and r.verdict.can_include %}<button type="button" class="link track-btn" data-dir="{{ r.dir }}" data-mode="include">Dahil et</button>{% endif %}
+   {% if r.verdict.get('manual') %}<button type="button" class="link track-btn" data-dir="{{ r.dir }}" data-mode="auto">Geri al</button>{% endif %}{% endif %}</td>
+ <td class="num">{{ r.tokens_in | int }} / {{ r.tokens_out | int }}</td>
+ <td class="num">{{ r.seconds | dur }}</td>
+ <td><button type="button" class="link hide-btn" data-dir="{{ r.dir }}" data-hidden="{{ 0 if r.hidden else 1 }}">{{ 'Göster' if r.hidden else 'Gizle' }}</button></td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

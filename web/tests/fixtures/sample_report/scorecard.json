@@ -1,0 +1,243 @@
+{
+  "schema": "scorecard",
+  "version": 1,
+  "ticker": "KCHOL.IS",
+  "analysis_date": "2026-12-09",
+  "generated_at": "2026-12-09T13:24:49+00:00",
+  "profile": "holding",
+  "rating": "Underweight",
+  "total": 44,
+  "band": "Olumsuz",
+  "band_shown": "Olumsuz",
+  "uncertainty": 2,
+  "confidence": "Orta",
+  "confidence_reasons": [
+    "Şirket profili ve oranlar kısmen geldi (eksik: oranlar, kota)"
+  ],
+  "statement_age_days": 70,
+  "agreement": {
+    "state": "partial",
+    "label": "Boyutlar kısmen ayrışıyor",
+    "spread": 3,
+    "bull_strength": 3,
+    "bear_strength": 4,
+    "thesis_gap": 1
+  },
+  "dimensions": [
+    {
+      "key": "degerleme",
+      "title": "Değerleme",
+      "weight": 20,
+      "effective_weight": 20.0,
+      "score": 1,
+      "assessable": true,
+      "contribution": 5.0,
+      "rationale": "F/K ve temettü verimi düşük/cazip görünüyor ancak NAV iskontosu hesaplanmamış, bu yüzden belirgin derin iskonto teyidi yok.",
+      "evidence": [
+        {
+          "text": "F/K (TTM): 7,1",
+          "source": "temel analist",
+          "verified": true
+        },
+        {
+          "text": "Temettü Verimi: %3,75",
+          "source": "temel analist",
+          "verified": true
+        },
+        {
+          "text": "F/K 7,1 cazip görünse de, düşük çarpan piyasanın kaldıraç ve döviz riskini zaten fiyatladığının bir işareti olabilir",
+          "source": "araştırma yöneticisi",
+          "verified": true
+        }
+      ],
+      "note": null
+    },
+    {
+      "key": "finansal_saglik",
+      "title": "Finansal sağlık",
+      "weight": 20,
+      "effective_weight": 20.0,
+      "score": -1,
+      "assessable": true,
+      "contribution": -5.0,
+      "rationale": "Finansal borçlar özkaynak artışının çok üzerinde büyüyor ve TTM serbest nakit akımı hâlâ negatif, yüksek faiz ortamında kaldıraç riski artıyor.",
+      "evidence": [
+        {
+          "text": "Finansal Borçlar +%10,9 vs Ana Ortaklığa Ait Özkaynak +%1,2",
+          "source": "temel analist",
+          "verified": true
+        },
+        {
+          "text": "FCF (TTM) -144,4 mlr TRY — Hâlâ negatif, dikkat",
+          "source": "temel analist",
+          "verified": true
+        },
+        {
+          "text": "453,3 milyar TL nakit, 829,2 milyar TL finansal borcun yarısından azını karşılıyor",
+          "source": "ayı araştırmacı",
+          "verified": true
+        }
+      ],
+      "note": null
+    },
+    {
+      "key": "karlilik_buyume",
+      "title": "Kârlılık ve büyüme eğilimi",
+      "weight": 15,
+      "effective_weight": 15.0,
+      "score": 1,
+      "assessable": true,
+      "contribution": 3.8,
+      "rationale": "Hasılat ve kâr enflasyonun üzerinde artıyor, marjlar genişliyor; ancak nominal rakamların yüksek enflasyon ortamında abartılı olabileceği belirtiliyor.",
+      "evidence": [
+        {
+          "text": "Ana Ortaklık Net Kârı 9A26 vs 9A25: +%202,8",
+          "source": "temel analist",
+          "verified": true
+        },
+        {
+          "text": "Brüt marj %25,4 → %26,6; faaliyet marjı %5,4 → %9,3; net marj %1,1 → %2,8",
+          "source": "temel analist",
+          "verified": true
+        },
+        {
+          "text": "TMS 29 (enflasyon muhasebesi) uygulama durumu açıkça belirtilmemiştir; nominal büyüme oranları reel performansı abartabilir",
+          "source": "temel analist",
+          "verified": true
+        }
+      ],
+      "note": null
+    },
+    {
+      "key": "teknik",
+      "title": "Teknik görünüm",
+      "weight": 15,
+      "effective_weight": 15.0,
+      "score": -2,
+      "assessable": true,
+      "contribution": -7.5,
+      "rationale": "Fiyat kısa, orta ve uzun vadeli tüm ortalamaların altında, MACD negatif ve histogram büyüyerek momentum hızlanıyor, death cross eşiğinde.",
+      "evidence": [
+        {
+          "text": "Fiyat (181,60), kısa (10 EMA), orta (50 SMA) ve uzun (200 SMA) vadeli tüm ortalamaların altında",
+          "source": "teknik analist",
+          "verified": true
+        },
+        {
+          "text": "MACD Histogram -0,536 — Negatif ve büyüyor → düşüş momentumu hızlanıyor",
+          "source": "teknik analist",
+          "verified": true
+        },
+        {
+          "text": "50 SMA (199,77), 200 SMA (200,13)'ün az altına sarkmış durumda – death cross oluşumuna çok yakın",
+          "source": "teknik analist",
+          "verified": true
+        }
+      ],
+      "note": null
+    },
+    {
+      "key": "haber_katalizor",
+      "title": "Haber ve katalizör",
+      "weight": 10,
+      "effective_weight": 10.0,
+      "score": 1,
+      "assessable": true,
+      "contribution": 2.5,
+      "rationale": "Güntner Group satın alması şirkete özel olumlu bir gelişme ancak kapanışı 2027 H1'e kaydığı için kısa vadeli etkisi sınırlı.",
+      "evidence": [
+        {
+          "text": "Güntner Group GmbH'nin %75'ini... satın alma işlemini teyit etti, yaklaşık 1,685 milyar Euro şirket değerlemesi",
+          "source": "haber analisti",
+          "verified": true
+        },
+        {
+          "text": "İşlemin tamamlanması... 2027'nin ilk yarısında bekleniyor; bu nedenle kısa vadeli nakit akışı etkisi sınırlı",
+          "source": "haber analisti",
+          "verified": null
+        },
+        {
+          "text": "Haber akışı net pozitif/nötr — büyüme/M&A odaklı, finansal risk sinyali yok",
+          "source": "haber analisti",
+          "verified": null
+        }
+      ],
+      "note": null
+    },
+    {
+      "key": "makro_sektor",
+      "title": "Makro ve sektör",
+      "weight": 10,
+      "effective_weight": 10.0,
+      "score": -1,
+      "assessable": true,
+      "contribution": -2.5,
+      "rationale": "TCMB'nin faiz sıkılaştırması ve küresel yüksek faiz ortamı kaldıraçlı holding yapıları için finansman maliyetini artırarak baskılayıcı etki yapıyor.",
+      "evidence": [
+        {
+          "text": "TLREF 24-27 Kasım arasında ~%36'dan ~%39'a sıçraması... TCMB sıkılaştırma sinyali",
+          "source": "haber analisti",
+          "verified": true
+        },
+        {
+          "text": "10 Yıllık ABD Hazine Tahvili %5,01, Haziran'daki %4,48'den +53 baz puan yükseldi — küresel risksiz faizlerde belirgin bir sertleşme",
+          "source": "haber analisti",
+          "verified": true
+        },
+        {
+          "text": "TÜFE yıllık (Kas) %30,08, Ekim'de %29,77 idi, hafif yukarı döndü — dezenflasyon süreci yavaşlıyor/duraklıyor",
+          "source": "haber analisti",
+          "verified": true
+        }
+      ],
+      "note": null
+    },
+    {
+      "key": "risk_dengesi",
+      "title": "Risk dengesi",
+      "weight": 10,
+      "effective_weight": 10.0,
+      "score": -1,
+      "assessable": true,
+      "contribution": -2.5,
+      "rationale": "Belirgin aşağı yönlü riskler (kaldıraç, döviz açığı, negatif TTM FCF) mevcut ve ayı tezi güçlü; araştırma yöneticisi ve risk ekibi çoğunluğu pozisyon azaltmayı destekliyor.",
+      "evidence": [
+        {
+          "text": "-781 milyar TL'lik net yabancı para açık pozisyonuna, yeni Euro bazlı (1,685 milyar Euro) taahhüt ekleniyor",
+          "source": "risk ekibi",
+          "verified": true
+        },
+        {
+          "text": "kaldıraç bozulması + negatif TTM FCF + büyüyen döviz açığı + hızlanan düşüş momentumu, pozisyonu azaltmayı gerektirecek kadar ağır basıyor",
+          "source": "araştırma yöneticisi",
+          "verified": null
+        },
+        {
+          "text": "Mevcut KCHOL.IS pozisyonunun %25-30'u... kademeli olarak azaltılmalı",
+          "source": "portföy yöneticisi",
+          "verified": true
+        }
+      ],
+      "note": null
+    }
+  ],
+  "top_up": [
+    "degerleme",
+    "karlilik_buyume",
+    "haber_katalizor"
+  ],
+  "top_down": [
+    "teknik",
+    "finansal_saglik",
+    "makro_sektor"
+  ],
+  "watch": [
+    "TTM FCF'nin pozitife dönüp dönmediği",
+    "Borç/özkaynak oranının seyri",
+    "Güntner anlaşmasının kapanışıyla net döviz açık pozisyonundaki değişim",
+    "RSI'ın 40 üzerine çıkması VE MACD histogramının pozitife dönmesi"
+  ],
+  "conflict_note": null,
+  "unverified": [],
+  "disclaimer": "Bu puan raporların özetidir, getiri tahmini ya da yatırım tavsiyesi değildir."
+}

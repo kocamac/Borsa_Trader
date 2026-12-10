@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ ticker }}{% endblock %}
+{% block body %}
+<h1>{{ ticker }} {% if stock_name %}<span class="muted">· {{ stock_name }}</span>{% endif %}</h1>
+<p class="muted">Bu hissenin koşuları zaman sırasıyla. Puan değişimi yalnız aynı skor kartı sürümündeki koşular arasında gösterilir{% if versions|length > 1 %} (bu hissede sürümler: {{ versions | join(', ') }}){% endif %}. Aynı gün birden çok koşu varsa hepsi listelenir; sayılan koşu "takipte" sütununda görünür.</p>
+<div class="actions wrap"><a class="button" href="/arsiv?ticker={{ ticker }}">Arşivde aç</a></div>
+<div class="scroll"><table class="tbl" id="stocktable">
+<thead><tr><th>Tarih</th><th>Saat</th><th>Karar</th><th>Puan</th><th>Değişim</th><th>Bant</th><th>Güven</th><th>Sürüm</th><th>Hedef</th><th>Takipte</th></tr></thead><tbody>
+{% for r in runs %}
+<tr class="{{ 'dim' if r.verdict and r.verdict.state == 'yerine' }}">
+ <td><a href="/rapor/{{ r.dir }}">{{ r.analysis_date | date }}</a>{% if r.analysis_date in same_day %} <span class="badge warn" title="Aynı analiz tarihi için birden çok koşu">aynı gün</span>{% endif %}</td>
+ <td class="muted">{{ r.created_at | dt }}</td>
+ <td><span class="badge g-{{ r.group or 'yok' }}">{{ r.rating | rating }}</span></td>
+ <td class="num">{% if r.sc_total is not none %}{{ r.sc_total }}{% if r.sc_uncertainty %}<span class="muted small"> ±{{ r.sc_uncertainty }}</span>{% endif %}{% else %}<span class="muted">puan yok</span>{% endif %}</td>
+ <td class="num">{% if r.delta is not none %}{{ '%+d' % r.delta }}{% else %}–{% endif %}</td>
+ <td>{% if r.sc_band %}<span class="badge {{ 'err' if r.sc_band == 'Veri yetersiz' else 'b-' ~ (r.sc_band | replace(' ', '-')) }}">{{ r.sc_band }}</span>{% else %}–{% endif %}</td>
+ <td>{% if r.sc_conf %}<span class="badge c-{{ r.sc_conf }}">{{ r.sc_conf }}</span>{% else %}–{% endif %}</td>
+ <td class="num">{{ r.sc_version if r.sc_version is not none else '–' }}</td>
+ <td class="num">{{ r.target | num if r.target is not none else '–' }}</td>
+ <td>{% if r.verdict.state == 'sayilir' %}<span class="badge ok">sayılır</span>{% elif r.verdict.state == 'yerine' %}<span class="badge dim">yerine sonraki</span>{% else %}<span class="badge warn" title="{{ r.verdict.reason }}">dışarıda</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

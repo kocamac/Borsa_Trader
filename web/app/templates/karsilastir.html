@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Karşılaştırma{% endblock %}
+{% block body %}
+<h1>Rapor karşılaştırması</h1>
+<div class="cmp">
+{% for r in (a, b) %}
+<section class="card">
+  <h2><a href="/rapor/{{ r.dir }}">{{ r.ticker }} · {{ r.created_at | dt }}</a></h2>
+  <dl class="kv">
+    <dt>Analiz tarihi</dt><dd>{{ r.analysis_date | date }}</dd>
+    <dt>Karar</dt><dd><span class="badge g-{{ r.group or 'yok' }}">{{ r.rating | rating }}</span></dd>
+    <dt>Hedef fiyat</dt><dd>{{ r.target | num if r.target is not none else 'verilmedi' }}</dd>
+    <dt>Stop</dt><dd>{{ r.stop | num if r.stop is not none else 'verilmedi' }}</dd>
+    <dt>Kontrol uyarısı</dt><dd>{{ r.checks_count }}</dd>
+    <dt>Yedek / eksik kalem</dt><dd>{{ r.backup_count }} / {{ r.missing_count }}</dd>
+    <dt>Süre</dt><dd>{{ r.seconds | dur }}</dd>
+    <dt>Token (giriş / çıkış)</dt><dd>{{ r.tokens_in | int }} / {{ r.tokens_out | int }}</dd>
+    <dt>Model</dt><dd>{{ r.models or '–' }}</dd>
+  </dl>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

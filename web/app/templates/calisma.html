@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Koşu {{ job.ticker }}{% endblock %}
+{% block body %}
+<div id="job" data-id="{{ job.id }}" data-final="{{ 1 if job.status in ('bitti','durduruldu','hata') else 0 }}">
+  <h1>{{ job.ticker }} <span class="muted">· {{ job.analysis_date | date }}</span></h1>
+  <section class="card">
+    <p><span id="status" class="badge st-{{ job.status }}">{{ status_tr[job.status] }}</span>
+       <span id="elapsed" class="muted"></span> <span id="position" class="muted"></span></p>
+    <ol class="stages" id="stages">
+      {% for s in job.stages %}<li class="{{ s.state }}"><span class="dot"></span>{{ s.name }}</li>{% endfor %}
+    </ol>
+    <div class="actions">
+      <button type="button" id="stop" class="danger" {{ 'hidden' if job.status not in ('sirada','calisiyor') }}>Durdur</button>
+      <a id="open" class="button primary" href="/rapor/{{ job.report_dir }}" {{ 'hidden' if not job.report_dir }}>Raporu aç</a>
+    </div>
+    <p id="error" class="msg err" {{ 'hidden' if not job.error }}>{{ job.error or '' }}</p>
+    <p id="suggest" class="msg ok" hidden>Koşu bitti. <a id="suggest-link" href="#">Raporu açın</a>.</p>
+  </section>
+  <section id="corewarn" class="card warn-box" hidden>
+    <strong>Dikkat: çekirdek veri kalemi yedeğe düştü ya da gelmedi:</strong> <span id="corewarn-items"></span>.
+    Bu koşunun raporu büyük olasılıkla Yahoo verisiyle çıkacak. Beklemek yerine <strong>Durdur</strong> düğmesini kullanmayı düşünebilirsiniz (otomatik durdurma yok).
+  </section>
+  <section class="card" id="covcard" hidden><h2>Veri kapsamı (o ana kadar)</h2>
+    <div class="scroll"><table class="tbl" id="covtable"><thead><tr><th>Veri kalemi</th><th>Kaynak</th><th>Durum</th></tr></thead><tbody></tbody></table></div></section>
+  <section class="card"><h2>Veri çağrıları</h2><p class="muted">Koşu sırasında yapılan araç çağrıları (veri kapsamının tamamı raporda yer alır).</p>
+    <pre id="activity" class="log small">{{ job.activity | join('\n') }}</pre></section>
+  <section class="card"><h2>Günlük</h2><pre id="log" class="log">{{ job.log | join('\n') }}</pre></section>
+</div>
+{% endblock %}

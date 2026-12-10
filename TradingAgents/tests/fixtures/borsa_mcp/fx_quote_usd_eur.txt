@@ -1,0 +1,26 @@
+===
+## metadata
+market: fx
+symbols: USD
+timestamp: 2026-12-09T10:02:04.467875
+source: borsapy
+successful_count: 1
+failed_count: 0
+## rates
+symbol: USD
+name: USD
+last: 51.0465
+as_of: 2026-12-08
+===
+## metadata
+market: fx
+symbols: EUR
+timestamp: 2026-12-09T10:02:04.493213
+source: borsapy
+successful_count: 1
+failed_count: 0
+## rates
+symbol: EUR
+name: EUR
+last: 55.5239
+as_of: 2026-12-08

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<title>{% block title %}Borsa_Trader{% endblock %} · Borsa_Trader</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-page="{{ nav }}">
+<header class="top">
+  <a class="brand" href="/">Borsa_Trader</a>
+  <nav>
+    <a href="/" class="{{ 'on' if nav == 'ana' }}">Yeni analiz</a>
+    <a href="/arsiv" class="{{ 'on' if nav in ('arsiv','rapor','karsilastir') }}">Arşiv</a>
+    <a href="/takip" class="{{ 'on' if nav == 'takip' }}">Karar takibi</a>
+    <a href="/sistem" class="{{ 'on' if nav == 'sistem' }}">Sistem</a>
+    {% if password_on %}<button type="button" id="logout" class="link">Çıkış</button>{% endif %}
+  </nav>
+</header>
+<main>
+{% block body %}{% endblock %}
+</main>
+<footer class="foot">Kişisel kullanım aracıdır; yatırım tavsiyesi değildir. Veri kaynakları ve eksikler her raporun "Veri kapsamı" tablosunda yazar.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

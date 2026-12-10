@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>KCHOL.IS 2026-12-09 Hold: TradingAgents report</title>
+<style>
+:root {
+  --paper: #fbfbfa; --ink: #1c2126; --muted: #5d6670; --rule: #e2e5e8; --wash: #f2f4f5;
+  --accent: #087a59; --up: #087a59; --down: #b4372f; --level: #5d6670; --edge: #d3d8dc; --mark: #878f97;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #131a1f; --ink: #e4e8eb; --muted: #9aa6af; --rule: #263239; --wash: #1a242a;
+    --accent: #14c290; --up: #14c290; --down: #ef6f63; --level: #9aa6af; --edge: #3d4c55; --mark: #66737c;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .masthead .logo [stroke="#363636"] { stroke: var(--muted); }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 17px/1.62 var(--serif); font-kerning: normal;
+}
+.page { max-width: 46rem; margin: 0 auto; padding: 3.5rem 1.5rem 6rem; }
+main h2, main h3 { scroll-margin-top: 1rem; }
+a { color: var(--accent); text-underline-offset: 0.15em; }
+h1, h2, h3, h4 { text-wrap: balance; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.masthead { padding-bottom: 1.75rem; border-bottom: 1px solid var(--rule); }
+/* The logo leads at the top left, where readers look for it, 24px tall (the usual
+   on-screen floor for a wordmark) with at least its height clear below. */
+.masthead .logo { display: block; width: fit-content; margin: 0 0 2.25rem; }
+.masthead .logo svg { display: block; height: 1.5rem; width: auto; }
+.masthead h1 {
+  margin: 0; font: 600 2.6rem/1.1 var(--sans); letter-spacing: -0.02em;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 0.5em;
+}
+.masthead .rating { font-weight: 500; }
+.rating.up { color: var(--up); } .rating.down { color: var(--down); } .rating.level { color: var(--level); }
+.rating.review { color: var(--muted); font-style: italic; }
+.masthead .date { margin: 0.55rem 0 1.5rem; font: 1rem/1.4 var(--sans); color: var(--muted); }
+.run { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1.25rem;
+  font: 0.85rem/1.5 var(--sans); }
+.run > div { display: contents; }
+.run dt { color: var(--muted); }
+.run dd { margin: 0; overflow-wrap: anywhere; }
+.run .note dd { color: var(--down); }
+.field { display: inline-block; margin: 0 0.15rem 0.15rem 0; padding: 0 0.4rem; border: 1px solid var(--edge);
+  border-radius: 4px; background: var(--wash); font: 0.8rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.run .group { display: inline-block; margin-right: 0.9rem; white-space: nowrap; }
+.run .group > .name { color: var(--muted); margin-right: 0.3rem; }
+.run .then { color: var(--muted); margin: 0 0.2rem; }
+
+/* The sections: listed under the header on narrow screens. On wide ones, a
+   quiet rail centred on the left edge (numerals for the sections, short bars
+   for their agents) that opens into the full list when pointed at or focused. */
+.contents { margin: 2.25rem 0 0; font: 0.9rem/1.45 var(--sans); }
+.contents ul { margin: 0; padding: 0; list-style: none; }
+.contents > ul > li { margin: 0 0 0.75rem; }
+.contents ul ul { margin-top: 0.2rem; padding-left: 1.6rem; font-size: 0.85rem; }
+.contents ul ul li { margin: 0.1rem 0; }
+.contents a { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); text-decoration: none; }
+.contents > ul > li > a { color: var(--ink); }
+.contents .num { min-width: 1.6rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.contents .bar { display: none; }
+.contents a:hover .label, .contents a:focus-visible .label { color: var(--accent); text-decoration: underline; }
+.to-top { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom));
+  padding: 0.25rem 0.6rem; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper);
+  color: var(--muted); font: 0.8rem/1.4 var(--sans); text-decoration: none; }
+
+@media (min-width: 60rem) {
+  .contents { position: fixed; left: 1rem; top: 50%; transform: translateY(-50%); z-index: 1;
+    max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; margin: 0;
+    padding: 0.7rem 0.9rem; border: 1px solid transparent; border-radius: 6px;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s; }
+  .contents > ul > li { margin: 0 0 0.35rem; }
+  .contents ul ul { margin-top: 0; padding-left: 0; }
+  .contents ul ul li { margin: 0; }
+  /* Marks reach 3:1 contrast and rows 24px, the WCAG 2.2 floors for a control's
+     visual cue and its pointer target. */
+  .contents a { min-height: 1.5rem; }
+  .contents .num { min-width: 1.4rem; }
+  .contents .bar { display: block; flex: none; width: 1.25rem; height: 2px; margin-left: 0.2rem;
+    border-radius: 1px; background: var(--mark); }
+  .contents .label { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+    transition: opacity 0.15s, max-width 0.2s; }
+  .contents:hover, .contents:focus-within { background: var(--paper); border-color: var(--rule);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.08); }
+  .contents:hover .label, .contents:focus-within .label { max-width: 18rem; opacity: 1; }
+  .contents a:hover .bar, .contents a:focus-visible .bar { background: var(--accent); }
+  .to-top { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contents, .contents .label { transition: none; }
+}
+
+/* The maker's credit: one quiet line at the foot. */
+.credit { margin-top: 4.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule);
+  color: var(--muted); font: 0.8rem/1.4 var(--sans); }
+.credit a { color: inherit; text-decoration: none; }
+.credit a.brand { color: var(--accent); }
+.credit a:hover, .credit a:focus-visible { text-decoration: underline; }
+
+/* Three levels of separation: the five groups, the agents within a group, and
+   breaks an agent draws inside its own text. */
+main h2 {
+  margin: 4.5rem 0 0.25rem; padding-top: 1.5rem; border-top: 2px solid var(--ink);
+  font: 600 1.45rem/1.3 var(--sans); letter-spacing: -0.01em;
+}
+main section:first-child h2 { margin-top: 3rem; }
+main h3 { margin: 2.75rem 0 0.75rem; padding-top: 1.1rem; border-top: 1px solid var(--rule);
+  font: 600 1.15rem/1.35 var(--sans); color: var(--accent); }
+main h2 + h3 { margin-top: 1.25rem; padding-top: 0; border-top: 0; }
+main h4, main h5, main h6 { margin: 1.75rem 0 0.5rem; font: 600 1rem/1.4 var(--sans); }
+main h5, main h6 { color: var(--muted); }
+main p, main ul, main ol { margin: 0 0 1rem; }
+main li { margin: 0.25rem 0; }
+main strong { font-weight: 650; }
+main blockquote { margin: 1.25rem 0; padding: 0.1rem 0 0.1rem 1rem; border-left: 3px solid var(--rule);
+  color: var(--muted); }
+main code { font: 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--wash); padding: 0.1em 0.3em; border-radius: 3px; }
+main pre { background: var(--wash); padding: 0.9rem 1rem; border-radius: 4px; overflow-x: auto; }
+main pre code { background: none; padding: 0; }
+main hr { width: 3rem; margin: 2rem auto; border: 0; border-top: 1px solid var(--rule); }
+
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; font: 0.86rem/1.45 var(--sans);
+  font-variant-numeric: tabular-nums; }
+th, td { padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; border-bottom-color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+.checks { margin: 0 0 1.5rem; padding: 0.7rem 1rem; border: 1px solid var(--edge); border-radius: 4px;
+  background: var(--wash); font: 0.9rem/1.5 var(--sans); }
+.checks h2 { margin: 0 0 0.4rem; font-size: 1rem; }
+.checks p { margin: 0 0 0.4rem; color: var(--muted); }
+.checks ul { margin: 0; padding-left: 1.2rem; }
+.checks.flagged { border-left: 4px solid var(--down); }
+.coverage tr.cov-backup td { background: var(--wash); font-style: italic; }
+.coverage tr.cov-backup td:last-child::before { content: "◐  "; color: var(--muted); }
+.coverage tr.cov-missing td { color: var(--down); }
+.coverage tr.cov-missing td:last-child { font-weight: 600; }
+.coverage tr.cov-missing td:last-child::before { content: "✕  "; }
+
+@media (max-width: 34rem) {
+  body { font-size: 16px; }
+  .page { padding: 2rem 1rem 3rem; }
+  .masthead h1 { font-size: 2rem; }
+  .masthead .logo svg { height: 1.25rem; }
+  .run { grid-template-columns: 1fr; gap: 0 0; }
+  .run dd { margin-bottom: 0.45rem; }
+  .run .group { white-space: normal; }
+}
+@media print {
+  :root { --paper: #fff; --ink: #000; --muted: #444; --rule: #bbb; --accent: #000; --wash: #f2f2f2;
+    --edge: #bbb; --up: #087a59; --down: #b4372f; --level: #444; }
+  body { font-size: 11pt; }
+  .table { overflow: visible; }
+  .page { max-width: none; padding: 0; }
+  .contents, .to-top { display: none; }
+  main h2 { break-before: page; border-top: 0; margin-top: 0; }
+  main section:first-child h2 { break-before: auto; }
+  main h3, main h4 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+  table { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="top">
+<header class="masthead">
+<a class="logo" href="https://tauric.ai" rel="noopener" aria-label="Tauric Research"><svg width="993" height="115" viewBox="0 0 993 115" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M189.86 95.0459V37.9779H165.924V29.9259H223.74V37.9779H199.804V95.0459H189.86ZM251.026 46.4259C256.071 46.4259 260.178 47.0272 263.345 48.2299C266.514 49.4032 268.89 51.3686 270.474 54.1259C272.058 56.8832 272.85 60.6379 272.85 65.3899V95.0459H264.666L263.961 89.8979H263.434C261.644 91.7752 259.386 93.2419 256.657 94.2979C253.929 95.3246 251.025 95.8379 247.946 95.8379C244.426 95.8379 241.419 95.2952 238.925 94.2099C236.432 93.0952 234.54 91.5406 233.249 89.5459C231.959 87.5512 231.313 85.2046 231.313 82.5059C231.313 78.2526 232.897 74.9672 236.065 72.6499C239.263 70.3032 244.337 68.8219 251.29 68.2059L263.258 67.0179V64.7299C263.258 61.9139 262.774 59.7139 261.806 58.1299C260.838 56.5459 259.371 55.4312 257.406 54.7859C255.47 54.1406 252.888 53.8179 249.662 53.8179C247.432 53.8179 245.012 54.0086 242.401 54.3899C239.82 54.7712 237.341 55.3432 234.965 56.1059V48.8019C237.312 48.0392 239.908 47.4526 242.754 47.0419C245.628 46.6312 248.386 46.4259 251.026 46.4259ZM250.541 89.0619C252.888 89.0619 255.162 88.6512 257.362 87.8299C259.562 86.9792 261.527 85.7179 263.258 84.0459V72.8259L252.038 73.9259C248.136 74.3659 245.35 75.2166 243.678 76.4779C242.005 77.7099 241.169 79.4699 241.169 81.7579C241.169 84.0752 241.947 85.8792 243.501 87.1699C245.056 88.4312 247.403 89.0619 250.541 89.0619ZM313.339 95.8379C307.59 95.8379 303.087 94.2979 299.831 91.2179C296.575 88.1086 294.947 83.2686 294.947 76.6979V47.1739H304.715V76.1699C304.715 80.1886 305.624 83.0779 307.443 84.8379C309.291 86.5979 311.916 87.4779 315.319 87.4779C317.871 87.4779 320.379 86.9939 322.843 86.0259C325.336 85.0286 327.492 83.5766 329.311 81.6699V47.1739H339.079V95.0459H330.983L330.367 89.9419H329.883C327.624 91.8486 325.072 93.3152 322.227 94.3419C319.382 95.3392 316.419 95.8379 313.339 95.8379ZM362.371 47.1739H370.423L371.171 53.2899H371.743C373.474 51.2072 375.703 49.5792 378.431 48.4059C381.188 47.2326 384.063 46.6459 387.055 46.6459C388.756 46.6459 390.355 46.7926 391.851 47.0859V55.8419C390.414 55.5779 388.654 55.4459 386.571 55.4459C383.99 55.4459 381.364 55.9446 378.695 56.9419C376.026 57.9392 373.84 59.4206 372.139 61.3859V95.0459H362.371V47.1739ZM409.069 95.0459V47.1739H418.837V95.0459H409.069ZM413.953 37.8459C411.871 37.8459 410.287 37.3912 409.201 36.4819C408.145 35.5726 407.617 34.2672 407.617 32.5659C407.617 30.8352 408.145 29.5152 409.201 28.6059C410.287 27.6672 411.871 27.1979 413.953 27.1979C416.036 27.1979 417.605 27.6672 418.661 28.6059C419.747 29.5152 420.289 30.8352 420.289 32.5659C420.289 34.2672 419.747 35.5726 418.661 36.4819C417.605 37.3912 416.036 37.8459 413.953 37.8459ZM464.85 95.9259C456.607 95.9259 450.315 93.8432 445.974 89.6779C441.662 85.5126 439.506 79.3526 439.506 71.1979C439.506 63.0139 441.779 56.8392 446.326 52.6739C450.902 48.5086 457.575 46.4259 466.346 46.4259C470.716 46.4259 474.735 46.9246 478.402 47.9219V55.7099C476.378 55.2406 474.486 54.8886 472.726 54.6539C470.966 54.4192 469.118 54.3019 467.182 54.3019C461.168 54.3019 456.71 55.6512 453.806 58.3499C450.931 61.0486 449.494 65.2872 449.494 71.0659C449.494 76.8739 450.858 81.1566 453.586 83.9139C456.343 86.6712 460.42 88.0499 465.818 88.0499C467.695 88.0499 469.616 87.8886 471.582 87.5659C473.547 87.2139 475.82 86.6712 478.402 85.9379V93.7259C474.236 95.1926 469.719 95.9259 464.85 95.9259ZM574.428 95.0459L553.704 69.0859C553.176 69.1152 552.37 69.1299 551.284 69.1299C548.38 69.1299 544.978 68.9832 541.076 68.6899V95.0459H531.308V31.4659C537.967 29.9699 544.846 29.2219 551.944 29.2219C561.595 29.2219 568.752 30.8059 573.416 33.9739C578.08 37.1126 580.412 42.1286 580.412 49.0219C580.412 54.0086 579.004 58.0859 576.188 61.2539C573.402 64.4219 569.266 66.6366 563.78 67.8979L585.648 95.0459H574.428ZM541.076 61.2099C543.071 61.4152 544.816 61.5619 546.312 61.6499C547.838 61.7379 549.627 61.7819 551.68 61.7819C558.427 61.7819 563.34 60.7699 566.42 58.7459C569.5 56.6926 571.04 53.4952 571.04 49.1539C571.04 46.0739 570.395 43.6099 569.104 41.7619C567.843 39.9139 565.863 38.5792 563.164 37.7579C560.495 36.9366 556.975 36.5259 552.604 36.5259C550.404 36.5259 548.424 36.6139 546.664 36.7899C544.904 36.9659 543.042 37.2299 541.076 37.5819V61.2099ZM642.947 74.0139H608.231C608.407 77.4752 609.155 80.2766 610.475 82.4179C611.795 84.5299 613.775 86.0846 616.415 87.0819C619.055 88.0792 622.443 88.5779 626.579 88.5779C630.686 88.5779 635.233 87.9472 640.219 86.6859V93.9459C635.027 95.2659 630.026 95.9259 625.215 95.9259C616.298 95.9259 609.61 93.9166 605.151 89.8979C600.722 85.8499 598.507 79.6166 598.507 71.1979C598.507 65.9179 599.402 61.4299 601.191 57.7339C602.981 54.0379 605.562 51.2366 608.935 49.3299C612.338 47.3939 616.43 46.4259 621.211 46.4259C628.251 46.4259 633.634 48.5819 637.359 52.8939C641.085 57.1766 642.947 63.3659 642.947 71.4619V74.0139ZM621.079 52.8939C616.973 52.8939 613.834 54.1406 611.663 56.6339C609.493 59.0979 608.334 62.9259 608.187 68.1179H633.751C633.634 62.9259 632.519 59.0979 630.407 56.6339C628.295 54.1406 625.186 52.8939 621.079 52.8939ZM677.365 95.9259C671.352 95.9259 665.896 95.2219 660.997 93.8139V86.7299C666.248 88.1966 671.718 88.9299 677.409 88.9299C681.809 88.9299 684.977 88.3432 686.913 87.1699C688.849 85.9672 689.817 84.2219 689.817 81.9339C689.817 80.7019 689.597 79.6899 689.157 78.8979C688.717 78.0766 687.969 77.4019 686.913 76.8739C685.857 76.3166 684.405 75.8912 682.557 75.5979L674.065 74.2779C669.137 73.4859 665.573 71.9899 663.373 69.7899C661.202 67.5899 660.117 64.6419 660.117 60.9459C660.117 56.4579 661.965 52.9232 665.661 50.3419C669.386 47.7312 675.062 46.4259 682.689 46.4259C685.094 46.4259 687.485 46.5872 689.861 46.9099C692.266 47.2032 694.481 47.6432 696.505 48.2299V55.2699C692.046 54.0379 687.456 53.4219 682.733 53.4219C677.893 53.4219 674.476 54.0526 672.481 55.3139C670.486 56.5752 669.489 58.3206 669.489 60.5499C669.489 62.2219 670.002 63.5859 671.029 64.6419C672.056 65.6686 673.889 66.4166 676.529 66.8859L685.021 68.2059C689.92 68.9686 693.513 70.3766 695.801 72.4299C698.089 74.4832 699.233 77.4606 699.233 81.3619C699.233 84.3832 698.412 86.9792 696.769 89.1499C695.156 91.3206 692.706 92.9926 689.421 94.1659C686.165 95.3392 682.146 95.9259 677.365 95.9259ZM760.579 74.0139H725.863C726.039 77.4752 726.787 80.2766 728.107 82.4179C729.427 84.5299 731.407 86.0846 734.047 87.0819C736.687 88.0792 740.075 88.5779 744.211 88.5779C748.317 88.5779 752.864 87.9472 757.851 86.6859V93.9459C752.659 95.2659 747.657 95.9259 742.847 95.9259C733.929 95.9259 727.241 93.9166 722.783 89.8979C718.353 85.8499 716.139 79.6166 716.139 71.1979C716.139 65.9179 717.033 61.4299 718.823 57.7339C720.612 54.0379 723.193 51.2366 726.567 49.3299C729.969 47.3939 734.061 46.4259 738.843 46.4259C745.883 46.4259 751.265 48.5819 754.991 52.8939C758.716 57.1766 760.579 63.3659 760.579 71.4619V74.0139ZM738.711 52.8939C734.604 52.8939 731.465 54.1406 729.295 56.6339C727.124 59.0979 725.965 62.9259 725.819 68.1179H751.383C751.265 62.9259 750.151 59.0979 748.039 56.6339C745.927 54.1406 742.817 52.8939 738.711 52.8939ZM796.986 46.4259C802.032 46.4259 806.138 47.0272 809.306 48.2299C812.474 49.4032 814.85 51.3686 816.434 54.1259C818.018 56.8832 818.81 60.6379 818.81 65.3899V95.0459H810.626L809.922 89.8979H809.394C807.605 91.7752 805.346 93.2419 802.618 94.2979C799.89 95.3246 796.986 95.8379 793.906 95.8379C790.386 95.8379 787.38 95.2952 784.886 94.2099C782.393 93.0952 780.501 91.5406 779.21 89.5459C777.92 87.5512 777.274 85.2046 777.274 82.5059C777.274 78.2526 778.858 74.9672 782.026 72.6499C785.224 70.3032 790.298 68.8219 797.25 68.2059L809.218 67.0179V64.7299C809.218 61.9139 808.734 59.7139 807.766 58.1299C806.798 56.5459 805.332 55.4312 803.366 54.7859C801.43 54.1406 798.849 53.8179 795.622 53.8179C793.393 53.8179 790.973 54.0086 788.362 54.3899C785.781 54.7712 783.302 55.3432 780.926 56.1059V48.8019C783.273 48.0392 785.869 47.4526 788.714 47.0419C791.589 46.6312 794.346 46.4259 796.986 46.4259ZM796.502 89.0619C798.849 89.0619 801.122 88.6512 803.322 87.8299C805.522 86.9792 807.488 85.7179 809.218 84.0459V72.8259L797.998 73.9259C794.097 74.3659 791.31 75.2166 789.638 76.4779C787.966 77.7099 787.13 79.4699 787.13 81.7579C787.13 84.0752 787.908 85.8792 789.462 87.1699C791.017 88.4312 793.364 89.0619 796.502 89.0619ZM841.524 47.1739H849.576L850.324 53.2899H850.896C852.627 51.2072 854.856 49.5792 857.584 48.4059C860.341 47.2326 863.216 46.6459 866.208 46.6459C867.909 46.6459 869.508 46.7926 871.004 47.0859V55.8419C869.567 55.5779 867.807 55.4459 865.724 55.4459C863.143 55.4459 860.517 55.9446 857.848 56.9419C855.179 57.9392 852.993 59.4206 851.292 61.3859V95.0459H841.524V47.1739ZM909.164 95.9259C900.921 95.9259 894.629 93.8432 890.288 89.6779C885.976 85.5126 883.82 79.3526 883.82 71.1979C883.82 63.0139 886.093 56.8392 890.64 52.6739C895.216 48.5086 901.889 46.4259 910.66 46.4259C915.03 46.4259 919.049 46.9246 922.716 47.9219V55.7099C920.692 55.2406 918.8 54.8886 917.04 54.6539C915.28 54.4192 913.432 54.3019 911.496 54.3019C905.482 54.3019 901.024 55.6512 898.12 58.3499C895.245 61.0486 893.808 65.2872 893.808 71.0659C893.808 76.8739 895.172 81.1566 897.9 83.9139C900.657 86.6712 904.734 88.0499 910.132 88.0499C912.009 88.0499 913.93 87.8886 915.896 87.5659C917.861 87.2139 920.134 86.6712 922.716 85.9379V93.7259C918.55 95.1926 914.033 95.9259 909.164 95.9259ZM941.796 23.9419H951.564V52.2779H952.048C954.248 50.3712 956.756 48.9192 959.572 47.9219C962.417 46.9246 965.395 46.4259 968.504 46.4259C974.019 46.4259 978.375 47.9952 981.572 51.1339C984.769 54.2432 986.368 59.0686 986.368 65.6099V95.0459H976.6V66.0939C976.6 62.0459 975.661 59.1566 973.784 57.4259C971.936 55.6952 969.237 54.8299 965.688 54.8299C963.048 54.8299 960.481 55.3286 957.988 56.3259C955.524 57.2939 953.383 58.7312 951.564 60.6379V95.0459H941.796V23.9419Z" fill="#14C290"/>
+<rect x="0.205322" y="14.873" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="43.1211" y="29.1787" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect y="29.1787" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="14.679" y="29.1787" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="14.679" y="44.0371" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="29.3579" y="29.1787" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="29.3579" y="44.0371" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="71.9265" y="29.1787" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="71.9265" y="44.0371" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="57.2478" y="29.1787" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="86.6055" y="29.1787" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="86.6055" y="44.0371" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="101.284" y="29.1787" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="29.3579" y="58.7158" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="71.9265" y="58.7158" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="43.1211" y="87.1592" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="57.2478" y="87.1592" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="29.3579" y="73.0205" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="71.9265" y="73.0205" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="29.3579" y="87.3262" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="71.9265" y="87.3262" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="43.1211" y="101.631" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="57.2478" y="101.631" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="101.284" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+<rect x="15.0187" y="15.213" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="29.6979" y="15.213" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="43.4611" y="15.213" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="57.5876" y="15.213" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="43.4611" y="44.3771" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="0.34" y="44.3771" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="57.5876" y="44.3771" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="101.624" y="44.3771" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="43.4611" y="59.0558" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="57.5876" y="59.0558" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="0.34" y="59.0558" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="15.0187" y="59.0558" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="86.9455" y="59.0558" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="101.624" y="59.0558" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="43.4611" y="73.3605" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="57.5876" y="73.3605" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="0.34" y="73.3605" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="15.0187" y="73.3605" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="86.9455" y="73.3605" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="101.624" y="73.3605" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="0.34" y="87.6662" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="15.0187" y="87.6662" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="86.9455" y="87.6662" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="101.624" y="87.6662" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="0.34" y="101.971" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="15.0187" y="101.971" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="29.6979" y="101.971" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="72.2668" y="101.971" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="86.9455" y="101.971" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="101.624" y="101.971" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="43.4611" y="0.34" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="57.5876" y="0.34" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="15.0187" y="0.34" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="29.6979" y="0.34" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="72.2668" y="0.34" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="86.9455" y="0.34" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="72.445" y="15.213" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="86.7506" y="15.213" width="10.0489" height="10.0489" rx="5.02447" stroke="#363636" stroke-width="0.68"/>
+<rect x="100.716" y="14.873" width="10.7289" height="10.7289" rx="5.36447" fill="#14C290"/>
+</svg></a>
+<h1><span class="ticker">KCHOL.IS</span> <span class="rating level">Hold</span></h1>
+<p class="date">Analysis of 2026-12-09</p>
+<dl class="run"><div class="detail"><dt>Generated</dt><dd>2026-12-09 10:57</dd></div><div class="detail"><dt>Deep model</dt><dd><span class="field">anthropic</span> <span class="field">claude-sonnet-5</span></dd></div><div class="detail"><dt>Quick model</dt><dd><span class="field">anthropic</span> <span class="field">claude-sonnet-5</span></dd></div><div class="detail"><dt>Analysts</dt><dd><span class="field">market</span> <span class="field">news</span> <span class="field">fundamentals</span></dd></div><div class="detail"><dt>Debate rounds</dt><dd><span class="group"><span class="name">research</span><span class="field">1</span></span> <span class="group"><span class="name">risk</span><span class="field">1</span></span></dd></div><div class="detail"><dt>Data vendors</dt><dd><span class="group"><span class="name">Prices</span><span class="field">borsa_mcp</span> <span class="then">→</span> <span class="field">yfinance</span></span> <span class="group"><span class="name">Indicators</span><span class="field">yfinance</span></span> <span class="group"><span class="name">Fundamentals</span><span class="field">borsa_mcp</span> <span class="then">→</span> <span class="field">sec_edgar</span> <span class="then">→</span> <span class="field">yfinance</span></span> <span class="group"><span class="name">News</span><span class="field">borsa_mcp</span> <span class="then">→</span> <span class="field">yfinance</span></span> <span class="group"><span class="name">Macro</span><span class="field">borsa_mcp</span> <span class="then">→</span> <span class="field">fred</span></span> <span class="group"><span class="name">Prediction markets</span><span class="field">polymarket</span></span></dd></div><div class="detail"><dt>Version</dt><dd>TradingAgents 0.7.1</dd></div></dl>
+</header>
+<section class="checks" id="checks"><h2>Kontrol edilecekler</h2><p>Kod tarafından yapılan otomatik kontroller; karar değiştirilmedi, yalnız işaretlendi.</p><ul><li>Otomatik kontrollerde işaretlenen madde yok.</li></ul></section>
+<section class="coverage" id="coverage"><h2>Veri kapsamı</h2><div class="table"><table><thead><tr><th>Veri kalemi</th><th>Kaynak</th><th>Durum</th></tr></thead><tbody><tr><td>Fiyat verisi (OHLCV)</td><td>Borsa MCP (borsapy)</td><td>geldi</td></tr><tr><td>Teknik göstergeler</td><td>Yahoo</td><td>geldi</td></tr><tr><td>Şirket profili ve oranlar</td><td>Borsa MCP (yfinance, isyatirim, önbellek 2026-12-09)</td><td>geldi</td></tr><tr><td>Bilanço</td><td>Borsa MCP (isyatirim, önbellek 2026-12-09)</td><td>geldi</td></tr><tr><td>Gelir tablosu</td><td>Borsa MCP (isyatirim, önbellek 2026-12-09)</td><td>geldi</td></tr><tr><td>Nakit akışı</td><td>Borsa MCP (isyatirim, önbellek 2026-12-09)</td><td>geldi</td></tr><tr><td>Şirket haberleri</td><td>Borsa MCP (mynet, önbellek 2026-12-09) + Yahoo</td><td>geldi</td></tr><tr><td>Genel piyasa haberleri</td><td>Yahoo</td><td>geldi</td></tr><tr><td>İçeriden işlemler</td><td>Yahoo</td><td>geldi</td></tr><tr><td>Makro göstergeler</td><td>Borsa MCP (borsapy) → Borsa MCP (tcmb)</td><td>geldi (kısmen)</td></tr><tr><td>Tahmin piyasaları</td><td>Polymarket</td><td>geldi</td></tr></tbody></table></div></section>
+<nav class="contents" aria-label="Sections"><ul><li><a href="#s1"><span class="num">I</span> <span class="label">Analyst Team Reports</span></a><ul><li><a href="#s1-1"><span class="bar"></span> <span class="label">Market Analyst</span></a></li><li><a href="#s1-2"><span class="bar"></span> <span class="label">News Analyst</span></a></li><li><a href="#s1-3"><span class="bar"></span> <span class="label">Fundamentals Analyst</span></a></li></ul></li><li><a href="#s2"><span class="num">II</span> <span class="label">Research Team Decision</span></a><ul><li><a href="#s2-1"><span class="bar"></span> <span class="label">Bull Researcher</span></a></li><li><a href="#s2-2"><span class="bar"></span> <span class="label">Bear Researcher</span></a></li><li><a href="#s2-3"><span class="bar"></span> <span class="label">Research Manager</span></a></li></ul></li><li><a href="#s3"><span class="num">III</span> <span class="label">Trading Team Plan</span></a><ul><li><a href="#s3-1"><span class="bar"></span> <span class="label">Trader</span></a></li></ul></li><li><a href="#s4"><span class="num">IV</span> <span class="label">Risk Management Team Decision</span></a><ul><li><a href="#s4-1"><span class="bar"></span> <span class="label">Aggressive Analyst</span></a></li><li><a href="#s4-2"><span class="bar"></span> <span class="label">Conservative Analyst</span></a></li><li><a href="#s4-3"><span class="bar"></span> <span class="label">Neutral Analyst</span></a></li></ul></li><li><a href="#s5"><span class="num">V</span> <span class="label">Portfolio Manager Decision</span></a><ul><li><a href="#s5-1"><span class="bar"></span> <span class="label">Portfolio Manager</span></a></li></ul></li></ul></nav>
+<main>
+<section id="s1"><h2>I. Analyst Team Reports</h2><h3 id="s1-1">Market Analyst</h3>
+<h4>KCHOL.IS (Koç Holding A.Ş.) – Teknik Analiz Raporu</h4>
+<p><strong>Tarih: 2026-12-09</strong></p>
+<h5>Genel Görünüm</h5>
+<p>KCHOL.IS, Kasım ayı başında gördüğü yerel zirveden (2026-11-09 civarı 212.40 TL kapanış) bu yana belirgin bir düzeltme sürecinde. Doğrulanmış en son kapanış <strong>181.70 TL</strong> (2026-12-09), bir önceki güne göre (181.80 TL) hafif düşüş göstermiş ve hisse son 30 işlem gününün dip bölgesinde seyrediyor. Son iki ayın (Ekim-Kasım 2026) aylık mum verilerine bakıldığında da hisse Eylül sonunda 232.5 TL'ye kadar yükseldikten sonra kademeli bir gerileme içinde; Aralık ayı açılışı 191.3 TL'den başlayıp 181.7 TL'ye kadar sarkmış durumda.</p>
+<h5>Trend Yapısı (Hareketli Ortalamalar)</h5>
+<ul>
+<li><strong>close_10_ema (186.73)</strong>: Kısa vadeli ortalama, fiyatın (181.70) altında kalmaya devam ediyor ve kendisi de hızla düşüyor (16 Kasım'da 205.17 iken bugün 186.73). Bu, kısa vadeli momentumun net negatif olduğunu gösteriyor.</li>
+<li><strong>close_50_sma (199.77)</strong>: Orta vadeli ortalama da sürekli aşağı eğilimli (9 Kasım'da 210.91 idi). Fiyat, 50 SMA'nın yaklaşık 18 TL altında — orta vadeli trendin de bozulduğuna işaret ediyor.</li>
+<li><strong>close_200_sma (200.13)</strong>: Uzun vadeli ortalama şu anda neredeyse yatay/çok hafif düşüşte (200.97 → 200.13). Önemli nokta: <strong>50 SMA (199.77) ile 200 SMA (200.13) birbirine çok yakın</strong> ve 50 SMA, 200 SMA'nın az altına inmiş durumda — bu, potansiyel bir &quot;ölüm kesişimi&quot; (death cross) oluşumuna işaret ediyor ve uzun vadeli trend sinyali açısından dikkatle izlenmeli. Fiyatın her iki ortalamanın da altında olması, hem orta hem uzun vadeli trendin baskı altında olduğunu teyit ediyor.</li>
+</ul>
+<p><strong>Yorum</strong>: Üç ortalama da fiyatın üzerinde ve kendileri de düşüş eğiliminde — bu, net bir aşağı yönlü trend yapısı (downtrend) sinyali. Kısa EMA'nın 50 ve 200 SMA'dan çok daha hızlı düşmesi, satış baskısının yeni ve güçlü olduğunu gösteriyor.</p>
+<h5>Momentum (MACD &amp; RSI)</h5>
+<ul>
+<li><strong>MACD (-4.92)</strong> ve <strong>MACD Sinyal (-4.39)</strong>: MACD çizgisi sinyal çizgisinin altında, histogram negatif ve genişlemeye devam ediyor (<strong>macdh: -0.53</strong>, 2026-12-01'de -4.35 iken bugün -4.92 MACD ile fark büyüyor). Bu, aşağı yönlü momentumun hâlâ güçlü olduğunu, henüz bir toparlanma/kesişim sinyali vermediğini gösteriyor. Ancak MACD'nin -5.07 (26 Kasım) seviyesinden -4.92'ye hafif toparlanma göstermesi, düşüş hızının bir miktar yavaşlamış olabileceğine dair erken bir ipucu - teyit gerektirir.</li>
+<li><strong>RSI (35.91)</strong>: Aşırı satım bölgesine (30) yaklaşmış ama henüz girmemiş. Son 30 günde RSI, 9 Kasım'da 57.95'ten bugün 35.91'e kadar düzenli olarak gerilemiş. 25 Kasım'da 32.88 ile dip test edilmiş, ardından kısa süreli bir toparlanma (45.33, 1 Aralık) yaşanmış, fakat son üç günde tekrar 35'e geri dönülmüş. Bu, net bir aşırı satım sinyali olmasa da momentumun zayıf kaldığını ve RSI'nin 30 eşiğine yakın bir bölgede &quot;yapışkan&quot; kaldığını gösteriyor — güçlü düşüş trendlerinde RSI'nin aşırı satım bölgesinde uzun süre kalabileceği unutulmamalı.</li>
+</ul>
+<h5>Volatilite (Bollinger Bantları &amp; ATR)</h5>
+<ul>
+<li><strong>Bollinger Orta Bant (boll): 191.73</strong> — fiyat (181.70) bu bandın belirgin şekilde altında.</li>
+<li><strong>Bollinger Üst Bant (boll_ub): 207.72</strong>, <strong>Alt Bant (boll_lb): 175.73</strong>. Fiyat, alt banda (175.73) sadece ~6 TL mesafede ve bant genişliği daralmaya devam ediyor (üst bant 215'ten 207.72'ye, alt bant ise görece sabit/daha yavaş hareket ediyor) — bu, fiyatın alt banda doğru &quot;kaydığını&quot; ve potansiyel bir aşırı satım/tepki bölgesine yaklaştığını gösteriyor. Ancak bantların daralması aynı zamanda trendin güçlü kalabileceğine de işaret edebilir; fiyatın alt bandı net kırması halinde daha derin bir düşüş riski var.</li>
+<li><strong>ATR (5.39)</strong>: Oynaklık, Kasım ortasındaki 6.5-6.9 TL bandından bugün 5.39 TL'ye kademeli olarak gerilemiş. Bu, satış baskısının şiddetinin hafiflediğini (fiyat hareketlerinin daha az &quot;sert&quot; olduğunu) gösteriyor — trend devam etse de volatilite azalıyor. Stop-loss belirlerken güncel ATR (~5.4 TL), giriş fiyatının altında/üstünde 1-1.5x ATR (yaklaşık 5.5-8 TL) mesafe bırakmak makul bir risk yönetimi yaklaşımı olabilir.</li>
+</ul>
+<h5>Sentez</h5>
+<p>Tüm göstergeler tutarlı bir şekilde <strong>orta-kısa vadeli düşüş trendi</strong> resmi çiziyor:</p>
+<ol>
+<li>Fiyat, tüm büyük hareketli ortalamaların (10 EMA, 50 SMA, 200 SMA) altında.</li>
+<li>50 SMA ile 200 SMA birbirine çok yakınlaşmış — potansiyel ölüm kesişimi riski izlenmeli.</li>
+<li>MACD negatif ve histogram genişlemeye devam ediyor — momentum hâlâ satıcı lehine.</li>
+<li>RSI (35.91) aşırı satıma yakın ama henüz net bir dönüş sinyali vermiyor.</li>
+<li>Fiyat Bollinger alt bandına yaklaşıyor — kısa vadeli teknik bir sıçrama (relief rally) ihtimali var, ancak bu henüz teyit edilmiş değil.</li>
+<li>ATR'nin gerilemesi, satış baskısının şiddetinin azaldığını, fakat yönün hâlâ net biçimde aşağı olduğunu gösteriyor.</li>
+</ol>
+<p><strong>Önemli not</strong>: get_stock_data aracından gelen aylık özet veri ile get_verified_market_snapshot/get_indicators günlük verileri farklı zaman çözünürlüğünde (aylık vs günlük) olduğu için doğrudan karşılaştırılmamalı; kesin fiyat ve gösterge değerleri için yalnızca doğrulanmış günlük anlık görüntü (snapshot) kaynak olarak kullanılmıştır.</p>
+<hr />
+<h5>Özet Tablo</h5>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Gösterge</th>
+<th style="text-align:right">Güncel Değer (2026-12-09)</th>
+<th>Trend/Sinyal</th>
+<th>Yorum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kapanış Fiyatı</td>
+<td style="text-align:right">181.70 TL</td>
+<td>Düşüş</td>
+<td>Son 30 günün dip bölgesinde, 9 Kasım zirvesi (212.40) sonrası ~%14,5 geri çekilme</td>
+</tr>
+<tr>
+<td>close_10_ema</td>
+<td style="text-align:right">186.73</td>
+<td>Düşüş (hızlı)</td>
+<td>Fiyatın üzerinde, hızla geriliyor — kısa vadeli momentum negatif</td>
+</tr>
+<tr>
+<td>close_50_sma</td>
+<td style="text-align:right">199.77</td>
+<td>Düşüş</td>
+<td>Fiyatın ~18 TL üzerinde, orta vadeli trend bozuk</td>
+</tr>
+<tr>
+<td>close_200_sma</td>
+<td style="text-align:right">200.13</td>
+<td>Hafif düşüş/yatay</td>
+<td>50 SMA'ya çok yakın — olası ölüm kesişimi riski</td>
+</tr>
+<tr>
+<td>MACD / Sinyal</td>
+<td style="text-align:right">-4.92 / -4.39</td>
+<td>Negatif, ayrışıyor</td>
+<td>Histogram (-0.53) genişliyor, satış momentumu sürüyor</td>
+</tr>
+<tr>
+<td>RSI</td>
+<td style="text-align:right">35.91</td>
+<td>Zayıf, aşırı satıma yakın</td>
+<td>30 eşiğine yakın ama net sinyal yok, trend teyidi gerekli</td>
+</tr>
+<tr>
+<td>Bollinger Üst/Alt Bant</td>
+<td style="text-align:right">207.72 / 175.73</td>
+<td>Alt banda yaklaşma</td>
+<td>Fiyat orta bandın (191.73) belirgin altında, alt banda ~6 TL mesafede</td>
+</tr>
+<tr>
+<td>ATR</td>
+<td style="text-align:right">5.39</td>
+<td>Azalan oynaklık</td>
+<td>Kasım ortasına göre (~6.5-6.9) gerilemiş, risk yönetiminde 1-1.5x ATR stop önerilir</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Rating</strong>: Bearish</p>
+<p>FINAL TRANSACTION PROPOSAL: <strong>HOLD</strong></p>
+<h3 id="s1-2">News Analyst</h3>
+<h4>KCHOL.IS (Koç Holding A.Ş.) — Haftalık Piyasa ve Makro Araştırma Raporu</h4>
+<p><strong>Tarih: 2026-12-09 | Kapsam: 2026-12-02 – 2026-12-09</strong></p>
+<h5>1. Şirket Özelinde Gelişmeler</h5>
+<p><strong>Güntner Group akvizisyonu (en önemli haber):</strong> KAP'a 2026-12-07 tarihinde yapılan güncelleme bildirimine göre, Koç Holding'in bağlı ortaklığı PolluxRam GmbH, Alman soğutma/ısı değiştirici sistemleri üreticisi Güntner Group GmbH'nin %100'ünü (Koç Holding'in dolaylı payı %75) satın almak üzere anlaşma yaptı. İşlem değeri yaklaşık <strong>€1,685 milyar</strong> olarak açıklandı (IntelliNews kaynağı). İşlemin 2027'nin ilk yarısında tamamlanması bekleniyor; yönetim kurulu kararı 23/11/2026 tarihli, bağımsız üyelerin çoğunluk onayı mevcut.</p>
+<ul>
+<li>Güntner, veri merkezleri dahil endüstriyel tesisler için soğutma sistemleri üretiyor — bu alan, küresel AI/veri merkezi yatırım dalgasıyla doğrudan ilişkili ve yüksek büyüme potansiyeli taşıyan bir segment.</li>
+<li>Romanya'daki (Sibiu) iki fabrika üzerinden Koç Holding'in endüstriyel/sanayi ayağını Avrupa'da genişletiyor — holding için uluslararası çeşitlendirme ve döviz geliri artışı anlamına gelebilir.</li>
+<li>Büyüklük açısından (€1.685mlr) Koç Holding'in konsolide büyüklüğüne göre orta ölçekli ama stratejik önemi yüksek bir hamle; veri merkezi soğutma pazarı büyüme potansiyeli nedeniyle piyasa bunu olumlu karşılayabilir.</li>
+<li>Dikkat: İşlem koşullara bağlı (regülasyon onayları vb.) ve tamamlanma 2027 H1'e sarkıyor, bu nedenle kısa vadeli nakit akışı etkisi sınırlı, orta-uzun vadeli hikaye.</li>
+</ul>
+<p>Ayrıca SPK tarafından &quot;işlem yasağı nedeniyle pay duyurusu&quot; genel bir toplu duyuru olarak listelendi, ancak şirkete özel detay çekilemedi — bu muhtemelen KCHOL'u doğrudan ilgilendirmiyor, genel piyasa duyurusu olabilir.</p>
+<h5>2. Türkiye Makro Görünümü</h5>
+<p><strong>Enflasyon (TÜFE):</strong> Kasım 2026 verisi yıllık <strong>%30,08</strong> (önceki ay %29,77'den yukarı), aylık <strong>%1,11</strong>. Yıllık enflasyon Aralık 2025'teki %30,89 seviyesine göre sadece 0,81 puan geriledi — dezenflasyon süreci yavaşlıyor, hatta son ayda hafif yukarı dönüş var. Bu, TCMB'nin faiz indirim temposunu yavaşlatma ihtimalini artırıyor; holding şirketleri için finansman maliyetleri yüksek kalmaya devam edebilir.</p>
+<p><strong>Döviz kuru:</strong> USD/TRY, 2026-06-12'den bu yana <strong>%10,28 değer kaybetti</strong> (46,29 → 51,05), Aralık ayında günlük bazda istikrarlı/kontrollü bir zayıflama devam ediyor (50,84 → 51,05 arası, haftalık ~%0,4 artış). EUR/TRY ise son 3 ayda hafif geriledi (56,58 → 55,52, -%1,87), euro'nun dolara göre relatif zayıflığını yansıtıyor.</p>
+<ul>
+<li>KCHOL için bu önemli: Koç Holding'in döviz geliri olan iştirakleri (Tüpraş, Otokoç ihracatı, şimdi Güntner ile Avrupa varlığı) TL'nin kontrollü değer kaybından faydalanabilir; ancak TL bazlı borçlanma maliyeti ve enflasyon muhasebesi etkisi de izlenmeli.</li>
+</ul>
+<p><strong>TCMB fonlama maliyeti (tr_funding_cost):</strong> Veri sağlayıcıdan zaman aşımı nedeniyle bu seferlik çekilemedi — veri mevcut değil, tahmin yürütülmedi.</p>
+<h5>3. Küresel Makro ve Piyasa Ortamı</h5>
+<p><strong>Fed kararı öncesi:</strong> Haberler &quot;Pre-Fed Bump&quot; ve Fed kararı beklentisiyle hisse senetlerinin yükseldiğini gösteriyor (8-9 Aralık). Polymarket verileri çarpıcı: <strong>&quot;2026'da hiç Fed faiz indirimi olmayacak mı?&quot;</strong> sorusuna <strong>%99 Evet</strong> fiyatlanıyor ($10,1 milyon hacim) — yani piyasa 2026 boyunca Fed'in faiz indirmeyeceğini neredeyse kesin olarak fiyatlıyor. Bu, güçlü ABD doları/küresel sıkı finansal koşullar senaryosunu destekliyor, gelişen piyasa (Türkiye dahil) varlıkları için risk iştahını sınırlayabilir.</p>
+<p>Not: ABD'de FRED tabanlı fed_funds_rate, 10y_treasury ve vix verileri bu seferlik vendor timeout nedeniyle çekilemedi — veri mevcut değil, tahmin yürütülmedi.</p>
+<p><strong>Küresel risk iştahı:</strong> Nasdaq'ta toparlanma, Microsoft %4 yükseliş, IBM kuantum stratejisiyle %6-7 ralli — teknoloji/AI odaklı risk iştahı güçlü. Bu, veri merkezi/AI altyapısına yatırım temasını destekliyor ve dolaylı olarak Güntner akvizisyonunun stratejik zamanlamasını mantıklı kılıyor (veri merkezi soğutma talebi artışı).</p>
+<p><strong>Resesyon riskleri (Polymarket):</strong> ABD resesyon olasılığı yıl sonuna kadar sadece <strong>%2</strong> olarak fiyatlanıyor — düşük küresel resesyon riski, risk iştahını destekliyor.</p>
+<p><strong>Türkiye'ye özgü jeopolitik/politik riskler (Polymarket):</strong></p>
+<ul>
+<li>Erdoğan'ın 2026 sonuna kadar görevden ayrılması: %0,7 (çok düşük)</li>
+<li>Erken cumhurbaşkanlığı seçimi: %2 (düşük)</li>
+<li>İsrail-Türkiye askeri çatışması: %2 (düşük)</li>
+<li>Yunanistan-Türkiye askeri çatışma: %2 (düşük)</li>
+<li>ABD'nin CAATSA yaptırımlarını kaldırması: %18 (düşük-orta, son haftada -1,0pp düşüş)</li>
+</ul>
+<p>Genel tablo: Türkiye'ye özgü kuyruk riskleri (siyasi istikrarsızlık, bölgesel çatışma) piyasa tarafından düşük olasılıklı görülüyor — bu, KCHOL gibi büyük ölçekli, çeşitlendirilmiş holding hisseleri için makro-politik arka planın nispeten sakin olduğunu gösteriyor.</p>
+<h5>4. Değerlendirme ve Trading Açısından Çıkarımlar</h5>
+<ul>
+<li><strong>Pozitif:</strong> Güntner akvizisyonu, Koç Holding'in büyüyen veri merkezi/soğutma pazarına stratejik girişini ve Avrupa'daki endüstriyel ayağının genişlemesini gösteriyor — orta-uzun vadeli büyüme hikayesi güçleniyor. Küresel AI/teknoloji rallisi bu temayı destekliyor.</li>
+<li><strong>Nötr/Dikkat:</strong> TL enflasyonunun dezenflasyon hızının yavaşlaması (Kasım'da yıllık enflasyonun yukarı dönmesi) TCMB'nin faiz indirim patikasını yavaşlatabilir, bu da TL bazlı finansman maliyetlerini yüksek tutabilir.</li>
+<li><strong>Nötr:</strong> USD/TRY'nin kontrollü ama istikrarlı zayıflaması, döviz geliri olan iştiraklerin TL cirosunu desteklerken, döviz borcu olan segmentlerde kur riski yaratabilir.</li>
+<li><strong>Düşük risk:</strong> Türkiye'ye özgü siyasi/jeopolitik kuyruk riskleri piyasa tarafından düşük fiyatlanıyor; küresel resesyon riski de düşük — makro arka plan nispeten destekleyici.</li>
+<li><strong>Belirsizlik:</strong> ABD Fed faiz patikası ve küresel sıkı finansal koşullar (piyasa 2026'da hiç indirim beklemiyor) gelişen piyasa sermaye akışları üzerinde baskı yaratabilir; KCHOL gibi büyük-cap hisseler için yabancı yatırımcı akışı izlenmeli.</li>
+</ul>
+<hr />
+<h5>Özet Tablo</h5>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kategori</th>
+<th>Gösterge/Olay</th>
+<th>Değer/Durum</th>
+<th>Trading İçin Anlamı</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Şirket Haberi</td>
+<td>Güntner Group akvizisyonu (KAP, 07.12.2026)</td>
+<td>€1,685mlr değerleme, %75 pay, tamamlanma 2027 H1</td>
+<td>Orta-uzun vadeli pozitif; veri merkezi soğutma pazarına stratejik giriş</td>
+</tr>
+<tr>
+<td>TR Enflasyon</td>
+<td>TÜFE (Kasım 2026)</td>
+<td>Yıllık %30,08 (önceki %29,77)</td>
+<td>Dezenflasyon yavaşlıyor; TCMB faiz indirimi temposu risk altında</td>
+</tr>
+<tr>
+<td>TR Kur</td>
+<td>USD/TRY</td>
+<td>51,05 (6 ayda +%10,28)</td>
+<td>Kontrollü zayıflama; döviz geliri olan segmentler lehine</td>
+</tr>
+<tr>
+<td>TR Kur</td>
+<td>EUR/TRY</td>
+<td>55,52 (3 ayda -%1,87)</td>
+<td>Euro relatif zayıf; Avrupa iştirakleri (Güntner) için nötr-hafif olumlu</td>
+</tr>
+<tr>
+<td>TR Fonlama Maliyeti</td>
+<td>tr_funding_cost</td>
+<td>Veri alınamadı (timeout)</td>
+<td>Belirsiz, izlenmeli</td>
+</tr>
+<tr>
+<td>ABD Faiz</td>
+<td>Fed Funds / 10Y / VIX</td>
+<td>Veri alınamadı (timeout)</td>
+<td>Belirsiz, izlenmeli</td>
+</tr>
+<tr>
+<td>Fed Beklentisi</td>
+<td>Polymarket: &quot;2026'da hiç indirim yok&quot;</td>
+<td>%99 Evet ($10,1mn hacim)</td>
+<td>Sıkı küresel finansal koşullar; EM risk iştahına baskı</td>
+</tr>
+<tr>
+<td>Küresel Resesyon</td>
+<td>Polymarket: ABD resesyonu 2026</td>
+<td>%2 Evet</td>
+<td>Düşük risk, destekleyici</td>
+</tr>
+<tr>
+<td>TR Siyasi Risk</td>
+<td>Erdoğan görevden ayrılma / erken seçim / bölgesel çatışma</td>
+<td>Tümü %0,7–%2 (düşük)</td>
+<td>Türkiye'ye özgü kuyruk riski düşük, sakin arka plan</td>
+</tr>
+<tr>
+<td>TR Sanksiyon</td>
+<td>CAATSA kaldırılması</td>
+<td>%18 (haftalık -1,0pp)</td>
+<td>Düşük olasılık, izlenmeli</td>
+</tr>
+<tr>
+<td>Küresel Piyasa</td>
+<td>Nasdaq/AI/teknoloji ralli (Microsoft, IBM)</td>
+<td>Güçlü risk iştahı</td>
+<td>Veri merkezi temasını destekliyor, Güntner hikayesiyle uyumlu</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Rating</strong>: Bu rapor yalnızca bilgilendirme amaçlıdır; nihai işlem kararı için fiyat/teknik analiz ile birleştirilmelidir.</p>
+<p>FINAL TRANSACTION PROPOSAL: <strong>HOLD</strong></p>
+<h3 id="s1-3">Fundamentals Analyst</h3>
+<h4>KCHOL.IS (Koç Holding A.Ş.) – Kapsamlı Temel Analiz Raporu</h4>
+<p><strong>Tarih:</strong> 2026-12-09 | <strong>Para Birimi:</strong> TRY | <strong>Borsa:</strong> BIST</p>
+<h5>1. Şirket Profili</h5>
+<p>Koç Holding A.Ş., Türkiye'nin en büyük sanayi/konglomera gruplarından biri olup enerji, otomotiv, dayanıklı tüketim, finans ve diğer sektörlerde faaliyet gösteren iştiraklere sahiptir. Konsolide finansal tablolarda bir finans kuruluşu (Koçfinans/Yapı Kredi gibi iştirakler) bulunduğu için, klasik likidite oranları (cari oran, net borç, çalışma sermayesi) bu şirket için sağlıklı bir gösterge değildir; bunun yerine ana ortaklığa ait özkaynak ve net kâra odaklanmak gerekir.</p>
+<h5>2. Piyasa Verileri ve Değerleme</h5>
+<ul>
+<li><strong>Fiyat:</strong> 181,7 TRY | <strong>Piyasa Değeri:</strong> 461,0 milyar TRY</li>
+<li><strong>F/K (TTM):</strong> 7,1x — düşük/ucuz görünümde</li>
+<li><strong>PD/DD:</strong> 0,5x — defter değerinin altında işlem görüyor, bu holding iskontosunu ve/veya TMS 29 etkilerini yansıtıyor olabilir</li>
+<li><strong>EV/Satış:</strong> 1,75x</li>
+<li><strong>Temettü Verimi:</strong> %3,75</li>
+<li><strong>52 Hafta Aralığı:</strong> 146 – 232,5 TRY (mevcut fiyat bandın ortasının biraz üzerinde, zirveden yaklaşık %22 uzakta)</li>
+<li><strong>Owner Earnings (TTM):</strong> 20.716 milyon TRY</li>
+</ul>
+<p>Not: TÜFE yıllık %30,08 (Kasım 2026) ile enflasyon hâlâ yüksek seyrediyor; TMS 29 (enflasyon muhasebesi) etkisi raporlarda net belirtilmemiş, bu da nominal büyüme rakamlarının reel karşılığının dikkatle değerlendirilmesini gerektiriyor.</p>
+<h5>3. Gelir Tablosu Analizi (Çeyreklik ve 9 Aylık)</h5>
+<p><strong>9A 2026 vs 9A 2025 Karşılaştırması:</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kalem</th>
+<th>9A 2026</th>
+<th>9A 2025</th>
+<th>Değişim</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hasılat</td>
+<td>2.002,4 milyar TRY</td>
+<td>1.689,6 milyar TRY</td>
+<td>+18,5%</td>
+</tr>
+<tr>
+<td>Brüt Kâr</td>
+<td>532,3 milyar TRY</td>
+<td>428,8 milyar TRY</td>
+<td>+24,1%</td>
+</tr>
+<tr>
+<td>Faaliyet Kârı</td>
+<td>185,9 milyar TRY</td>
+<td>91,3 milyar TRY</td>
+<td>+103,6%</td>
+</tr>
+<tr>
+<td>Ana Ortaklık Net Kârı</td>
+<td>56,4 milyar TRY</td>
+<td>18,6 milyar TRY</td>
+<td>+202,8%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Çeyreksel İvme:</strong> 2026Q3'te net kâr 36,1 milyar TRY (tek çeyrek) ile 2026Q2'deki 19,8 milyar TRY'nin neredeyse iki katına çıkmış — belirgin bir momentum artışı görülüyor. Faaliyet marjı da 2025Q3'teki %5,4'ten 9A2026'da %9,3'e yükselmiş; bu, operasyonel verimlilikte güçlü bir iyileşmeye işaret ediyor.</p>
+<p><strong>Marjlar (9A2026 | 9A2025 | 2025 Yıl Sonu):</strong></p>
+<ul>
+<li>Brüt marj: %26,6 | %25,4 | %25,5 — hafif iyileşme</li>
+<li>Faaliyet marjı: %9,3 | %5,4 | %5,5 — belirgin iyileşme</li>
+<li>Net marj: %2,8 | %1,1 | %1,2 — net kârlılıkta ciddi toparlanma</li>
+</ul>
+<p>TTM bazında hasılat 2.598,5 milyar TRY, faaliyet kârı 220,4 milyar TRY, ana ortaklık net kârı ise 65,1 milyar TRY'dir.</p>
+<h5>4. Bilanço Analizi (2026Q3 vs 2025Q4)</h5>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kalem</th>
+<th>2026Q3</th>
+<th>2025Q4</th>
+<th>Değişim</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Toplam Varlıklar</td>
+<td>6.736,2 milyar TRY</td>
+<td>6.610,7 milyar TRY</td>
+<td>+1,9%</td>
+</tr>
+<tr>
+<td>Toplam Özkaynak</td>
+<td>1.395,6 milyar TRY</td>
+<td>1.358,3 milyar TRY</td>
+<td>+2,7%</td>
+</tr>
+<tr>
+<td>Ana Ortaklığa Ait Özkaynak</td>
+<td>851,8 milyar TRY</td>
+<td>842,1 milyar TRY</td>
+<td>+1,2%</td>
+</tr>
+<tr>
+<td>Finansal Borçlar</td>
+<td>829,2 milyar TRY</td>
+<td>747,8 milyar TRY</td>
+<td>+10,9%</td>
+</tr>
+<tr>
+<td>Nakit ve Benzerleri</td>
+<td>453,3 milyar TRY</td>
+<td>446,1 milyar TRY</td>
+<td>+1,6%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Dikkat edilmesi gereken nokta:</strong> Finansal borçlardaki %10,9'luk artış, özkaynak büyümesinin (%1,2-2,7) belirgin şekilde üzerinde. Bu, holdingin yatırımlarını/operasyonlarını daha fazla borçlanarak finanse ettiğini gösteriyor. Ayrıca bilançoda net yabancı para pozisyonu negatif ve büyüyor (-781,0 milyar TRY 2026Q3'te, -675,9 milyar TRY 2025Q4'te) — TRY'nin değer kaybetmesi durumunda kur riskine dikkat edilmeli.</p>
+<h5>5. Nakit Akışı Analizi</h5>
+<p><strong>9A 2026 vs 9A 2025:</strong></p>
+<ul>
+<li>İşletme Nakit Akışı: 137,5 milyar TRY (2025'te -60,6 milyar TRY idi) — <strong>çok güçlü bir dönüş</strong></li>
+<li>Yatırım Harcaması (Capex): -70,7 milyar TRY (önceki yıl -71,7 milyar TRY, nispeten sabit)</li>
+<li>Serbest Nakit Akımı: +43,9 milyar TRY (önceki yıl -175,6 milyar TRY) — <strong>pozitife dönüş kritik bir gelişme</strong></li>
+</ul>
+<p><strong>Çeyreksel Detay:</strong> 2026Q3 tek başına 147,2 milyar TRY işletme nakit akışı ve 100,7 milyar TRY serbest nakit akımı üretmiş — bu, son 6 çeyreğin en güçlü performansı. Önceki çeyrek (2026Q2) negatif (-86,1 milyar TRY işletme nakdi) olduğu için, bu güçlü toparlanma dikkat çekici ve sürdürülebilirliği izlenmeli.</p>
+<p>TTM bazında ise serbest nakit akımı hâlâ negatif (-144,4 milyar TRY), ancak bunun büyük kısmı 2025Q4'teki olağanüstü zayıf dönemden (-188,2 milyar TRY) kaynaklanıyor; trend yukarı yönlü.</p>
+<p>Temettü ödemeleri 2026 9A'da toplam yaklaşık 97,7 milyar TRY (36,3+33,2+28,2) seviyesinde gerçekleşmiş, istikrarlı bir temettü politikasına işaret ediyor.</p>
+<h5>6. İçeriden Öğrenenler İşlemleri (Insider Transactions)</h5>
+<p>Sorgulanan dönemde KCHOL.IS için raporlanmış bir içeriden öğrenenler (insider) işlemi bulunmamaktadır. Bu, yöneticilerin/yönetim kurulu üyelerinin son dönemde hisse alım/satımı konusunda kamuya açık bir sinyal vermediği anlamına gelir; nötr bir bulgudur.</p>
+<h5>7. Genel Değerlendirme ve Trader İçin Çıkarımlar</h5>
+<ol>
+<li><strong>Güçlü Kârlılık Momentumu:</strong> Hem faaliyet kârı hem net kâr marjları son çeyreklerde ciddi şekilde iyileşiyor (faaliyet marjı neredeyse 2 katına çıktı). 2026Q3 tek çeyrek net kârı, önceki çeyreğin neredeyse 2 katı.</li>
+<li><strong>Cazip Değerleme:</strong> F/K 7,1x ve PD/DD 0,5x ile hem mutlak hem de holding iskontosu bağlamında ucuz görünüyor; ancak bu TMS 29 belirsizliği nedeniyle temkinli yorumlanmalı.</li>
+<li><strong>Nakit Akışı Toparlanması:</strong> İşletme faaliyetlerinden nakit akışı ve serbest nakit akımı belirgin pozitif döndü — bu, kâr kalitesinin iyileştiğine dair olumlu bir sinyal.</li>
+<li><strong>Risk Unsuru – Kur Pozisyonu ve Borçlanma:</strong> Net yabancı para açığı büyüyor ve finansal borçlar özkaynak büyümesinden çok daha hızlı artıyor (+%10,9 vs +%1,2-2,7). TRY'de olası bir değer kaybı senaryosunda bilanço üzerinde baskı oluşabilir.</li>
+<li><strong>Temettü İstikrarı:</strong> %3,75 temettü verimi ve düzenli temettü ödemeleri, uzun vadeli yatırımcılar için ek bir cazibe unsuru.</li>
+<li><strong>Fiyat Konumu:</strong> Hisse, 52 haftalık aralığın (146-232,5) ortasının biraz üzerinde, zirveden %22 uzakta işlem görüyor — teknik olarak yukarı potansiyel bırakıyor ama aşırı ucuz da değil.</li>
+</ol>
+<h5>Özet Tablo</h5>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kategori</th>
+<th>Gösterge</th>
+<th>Değer</th>
+<th>Yorum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Değerleme</td>
+<td>F/K (TTM)</td>
+<td>7,1x</td>
+<td>Ucuz</td>
+</tr>
+<tr>
+<td>Değerleme</td>
+<td>PD/DD</td>
+<td>0,5x</td>
+<td>Defter değerinin altında</td>
+</tr>
+<tr>
+<td>Değerleme</td>
+<td>Temettü Verimi</td>
+<td>%3,75</td>
+<td>İstikrarlı gelir</td>
+</tr>
+<tr>
+<td>Kârlılık</td>
+<td>Faaliyet Marjı (9A26)</td>
+<td>%9,3 (vs %5,4 9A25)</td>
+<td>Belirgin iyileşme</td>
+</tr>
+<tr>
+<td>Kârlılık</td>
+<td>Net Marj (9A26)</td>
+<td>%2,8 (vs %1,1 9A25)</td>
+<td>Güçlü toparlanma</td>
+</tr>
+<tr>
+<td>Kârlılık</td>
+<td>Net Kâr (2026Q3 tek çeyrek)</td>
+<td>36,1 milyar TRY</td>
+<td>Çeyreklik ivme güçlü</td>
+</tr>
+<tr>
+<td>Bilanço</td>
+<td>Ana Ortaklık Özkaynak</td>
+<td>851,8 milyar TRY (+1,2% YBY)</td>
+<td>Yavaş büyüme</td>
+</tr>
+<tr>
+<td>Bilanço</td>
+<td>Finansal Borç</td>
+<td>829,2 milyar TRY (+10,9% YBY)</td>
+<td>Hızlı artış – risk</td>
+</tr>
+<tr>
+<td>Bilanço</td>
+<td>Net Yabancı Para Pozisyonu</td>
+<td>-781,0 milyar TRY</td>
+<td>Kur riski büyüyor</td>
+</tr>
+<tr>
+<td>Nakit Akışı</td>
+<td>İşletme Nakit Akışı (9A26)</td>
+<td>+137,5 milyar TRY (vs -60,6 9A25)</td>
+<td>Güçlü dönüş</td>
+</tr>
+<tr>
+<td>Nakit Akışı</td>
+<td>Serbest Nakit Akımı (9A26)</td>
+<td>+43,9 milyar TRY (vs -175,6 9A25)</td>
+<td>Pozitife dönüş</td>
+</tr>
+<tr>
+<td>İçeriden Öğrenenler</td>
+<td>İşlem Raporu</td>
+<td>Yok</td>
+<td>Nötr</td>
+</tr>
+<tr>
+<td>Fiyat</td>
+<td>Mevcut / 52H Aralık</td>
+<td>181,7 / (146-232,5)</td>
+<td>Orta-üst bant</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Rating</strong>: Neutral-to-Bullish (fundamental iyileşme güçlü, ancak kur/borç riski izlenmeli)</p>
+<p>FINAL TRANSACTION PROPOSAL: <strong>HOLD</strong></p>
+</section><section id="s2"><h2>II. Research Team Decision</h2><h3 id="s2-1">Bull Researcher</h3>
+<p>Bull Analyst: # KCHOL.IS – Boğa Tezi: &quot;Fiyat Düşerken Bilanço Güçleniyor&quot;</p>
+<p>Arkadaşlar, bu hisseye bakarken sadece son bir aylık mum grafiğine takılıp kalırsak resmin %90'ını kaçırırız. Evet, teknik tablo kısa vadede baskı altında — bunu inkâr etmiyorum. Ama bir boğa analisti olarak şunu net söyleyeyim: <strong>KCHOL.IS şu anda temel verilerle teknik fiyat hareketi arasında klasik bir ayrışma (divergence) sergiliyor ve bu ayrışma genellikle fırsat anlamına gelir, tehlike değil.</strong></p>
+<h5>1. Büyüme Hikayesi: Sadece Holding Değil, Stratejik Bir Dönüşüm</h5>
+<p>Önce rakamlara bakalım, çünkü hikaye değil veri konuşuyor:</p>
+<ul>
+<li>9A2026 ana ortaklık net kârı <strong>56,4 milyar TL</strong>, geçen yılın aynı dönemine göre <strong>+%202,8</strong>. Bu bir yuvarlama hatası değil, üç kata yakın bir büyüme.</li>
+<li>Faaliyet kârı marjı %5,4'ten %9,3'e çıkmış — neredeyse ikiye katlanmış operasyonel verimlilik.</li>
+<li>2026Q3 tek çeyrek net kârı 36,1 milyar TL, bir önceki çeyreğin (19,8 milyar TL) neredeyse iki katı. Bu bir &quot;tek seferlik&quot; iyileşme değil, <strong>ivmelenen bir momentum</strong>.</li>
+</ul>
+<p>Ve en önemlisi: <strong>Güntner Group akvizisyonu</strong>. Koç Holding, €1,685 milyar değerinde bir anlaşmayla Almanya merkezli Güntner'in %100'ünü (dolaylı %75 payla) satın alıyor. Bu şirket veri merkezleri için soğutma sistemleri üretiyor — yani tam da küresel yapay zeka/veri merkezi yatırım dalgasının merkezinde. Microsoft'un %4, IBM'in kuantum stratejisiyle %6-7 yükseldiği bir haftada, Koç Holding'in bu temaya stratejik olarak giriş yapması tesadüf değil; bu, yönetimin büyüme alanlarını doğru okuduğunun kanıtı. Üstelik Romanya'daki üretim tesisleriyle Avrupa'da döviz geliri ve coğrafi çeşitlendirme sağlıyor.</p>
+<h5>2. Rekabet Avantajı: Türkiye'nin En Büyük ve En Çeşitlendirilmiş Konglomerası</h5>
+<p>KCHOL tek bir sektöre bağımlı değil — enerji (Tüpraş), otomotiv, dayanıklı tüketim, finans gibi birden fazla sektörde lider konumda iştirakleri var. Bu çeşitlendirme, herhangi bir sektördeki yavaşlamanın holdingi tek başına vurmasını engelliyor. Şimdi buna Güntner ile Avrupa sanayi ayağı da eklenince, tek bir ülke/para birimi riskine bağımlılık daha da azalıyor.</p>
+<h5>3. Değerleme: Bu Fiyat Gerçekten &quot;Ucuz&quot; mu Diye Sormalıyız</h5>
+<ul>
+<li><strong>F/K 7,1x</strong> — sektör ortalamalarının ve holdingin kendi tarihsel çarpanlarının altında.</li>
+<li><strong>PD/DD 0,5x</strong> — şirket, defter değerinin yarısı fiyatına işlem görüyor. Bu, piyasanın ya aşırı iskonto uyguladığı ya da gerçek değeri görmediği anlamına geliyor.</li>
+<li><strong>%3,75 temettü verimi</strong> ve düzenli, istikrarlı temettü ödemeleri (9A'da ~97,7 milyar TL) — bu, hisseyi düşüş döneminde elinde tutan yatırımcıya &quot;beklerken kazanma&quot; imkânı sunuyor.</li>
+<li>Fiyat 52 haftalık aralığın (146-232,5) ortasının biraz üzerinde — ne aşırı pahalı ne de &quot;düşen bıçak&quot; seviyesinde, dengeli bir giriş noktası.</li>
+</ul>
+<h5>4. Nakit Akışı Dönüşü — Bu Çok Kritik, Üzerinde Durmak İstiyorum</h5>
+<p>9A2026'da işletme nakit akışı <strong>-60,6 milyar TL'den +137,5 milyar TL'ye</strong> döndü. Serbest nakit akımı <strong>-175,6 milyar TL'den +43,9 milyar TL'ye</strong> geçti. 2026Q3 tek başına 100,7 milyar TL serbest nakit akımı üretti — son 6 çeyreğin en güçlü performansı. Bu, kârın sadece muhasebesel değil, <strong>gerçek nakde dönüştüğünü</strong> gösteriyor. Kâr kalitesi arttığında, hisse fiyatının bunu er ya da geç fiyatlaması kaçınılmazdır.</p>
+<hr />
+<h5>Şimdi Bear Tarafının Argümanlarına Geçelim</h5>
+<p>Teknik rapor &quot;downtrend&quot;, &quot;death cross riski&quot;, &quot;MACD negatif&quot; diyor — kabul, kısa vadede momentum satıcı lehine. Ama şunu sormamız lazım: <strong>Bu düşüş, bozulan bir iş modelini mi yansıtıyor, yoksa sadece genel risk iştahındaki (Fed'in 2026'da hiç indirim yapmayacağı beklentisi gibi) makro dalgalanmayı mı?</strong></p>
+<p>Cevap ikincisi. Çünkü aynı dönemde:</p>
+<ul>
+<li>Şirketin net kârı üç kata katlanmış,</li>
+<li>Nakit akışı pozitife dönmüş,</li>
+<li>Stratejik bir Avrupa akvizisyonu duyurulmuş,</li>
+<li>Türkiye'ye özgü siyasi/jeopolitik kuyruk riskleri (Polymarket verilerine göre) %0,7-%2 gibi son derece düşük seviyelerde fiyatlanıyor.</li>
+</ul>
+<p>Teknik düşüş, temel iyileşmeyle çelişiyor — bu tam olarak &quot;fiyat ile değer arasındaki makas&quot; dediğimiz durum. RSI'nin 35,91'de, aşırı satım bölgesine (30) yakın olması ve Bollinger alt bandına sadece ~6 TL kalması, aşağı yönlü riskin sınırlı kaldığını, tepki alımı potansiyelinin arttığını gösteriyor. ATR'nin de Kasım ortasındaki 6,5-6,9 TL'den 5,39 TL'ye gerilemesi, satış baskısının şiddetinin azaldığının açık kanıtı.</p>
+<p>Bear muhtemelen kur riskini ve artan finansal borcu (+%10,9) öne sürecek. Haklı bir nokta ama orantısını doğru kurmalıyız: Özkaynak büyümesinin (+%1,2-2,7) gerisinde kalan bir borç artışı, operasyonel genişleme ve Güntner gibi büyüme yatırımları için borçlanmanın doğal bir sonucu. Üstelik USD/TRY'nin kontrollü ve öngörülebilir şekilde zayıflaması (6 ayda +%10,28, haftalık sadece +%0,4), döviz geliri olan iştirakler (Tüpraş, Otokoç ihracatı, şimdi Güntner) için bu kur hareketinin <strong>TL cirosunu desteklediğini</strong> unutmayalım. Bu bir tek yönlü risk değil, hem risk hem fırsat barındıran bir denge.</p>
+<p>Enflasyonun dezenflasyon hızının yavaşlaması (%29,77'den %30,08'e) elbette izlenmesi gereken bir nokta, ama bu makro ortamda bile şirketin operasyonel marjlarının genişlemesi, Koç Holding'in enflasyonist ortamda fiyatlama gücünü koruduğunu gösteriyor — bu, zayıf değil güçlü bir rekabet pozisyonunun kanıtı.</p>
+<h5>Sonuç</h5>
+<p>Teknik tablo bize &quot;şu an sabırlı ol&quot; diyor, temel tablo ise &quot;bu şirket güçleniyor, piyasa henüz fark etmedi&quot; diyor. F/K 7,1x, PD/DD 0,5x ile işlem gören, net kârını üç kata katlayan, nakit akışını pozitife çeviren, %3,75 temettü veren ve stratejik olarak büyüyen bir veri merkezi soğutma pazarına giriş yapan bir konglomerayı, sadece kısa vadeli teknik düzeltme yüzünden görmezden gelmek, bence büyük resmi kaçırmak olur. Bu seviyeler, uzun vadeli yatırımcı için kademeli pozisyon biriktirme fırsatı sunuyor; RSI'nin aşırı satım bölgesine yaklaşması ve Bollinger alt bandına yakınlık da teknik açıdan bir tepki/toparlanma ihtimalini artırıyor.</p>
+<p><strong>Rating</strong>: Bullish</p>
+<p>FINAL TRANSACTION PROPOSAL: <strong>BUY</strong></p>
+<h3 id="s2-2">Bear Researcher</h3>
+<p>Bear Analyst: # KCHOL.IS – Bear Tezi: &quot;Piyasa Enflasyon Muhasebesini Sanıyor Kadar Saf Değil&quot;</p>
+<p>Bull'un sunduğu tablo gerçekten etkileyici görünüyor — %202,8 net kâr artışı, pozitife dönen nakit akışı, Güntner akvizisyonu... Ama bir bear analisti olarak görevim bu hikayenin arkasındaki çatlakları göstermek. Ve bu çatlaklar, göründüğünden çok daha derin.</p>
+<h5>1. &quot;Net Kâr Üç Katlandı&quot; İddiasının Arkasındaki Gerçek: Enflasyon Muhasebesi Kör Noktası</h5>
+<p>Bull, %30 enflasyonlu bir ortamda nominal büyüme rakamlarını sanki reel bir başarıymış gibi sunuyor. Ama temel raporun kendisi şunu açıkça itiraf ediyor: <strong>&quot;TMS 29 (enflasyon muhasebesi) etkisi raporlarda net belirtilmemiş, bu da nominal büyüme rakamlarının reel karşılığının dikkatle değerlendirilmesini gerektiriyor.&quot;</strong></p>
+<p>Yıllık TÜFE %30,08 iken, hasılat artışı %18,5 — yani <strong>hasılat reel bazda büyümüyor, aslında geriliyor</strong>. Net kâr marjı %1,1'den %2,8'e çıkmış olabilir ama bu, yüksek enflasyonlu ortamlarda finansal tablolarda sık görülen bir &quot;optik iyileşme&quot; olabilir. Bull'un &quot;üç kata katlanan kâr&quot; dediği şey, gerçek bir operasyonel sıçramadan mı yoksa enflasyon muhasebesi oyunlarından mı kaynaklanıyor, bu net değil — ve belirsizlik her zaman bearish bir sinyaldir, bullish değil.</p>
+<h5>2. Nakit Akışı &quot;Dönüşü&quot; Mü, Yoksa Tek Çeyreklik Gürültü Mü?</h5>
+<p>Bull, 9A2026 nakit akışı dönüşünü büyük bir zafer gibi sunuyor. Ama rapor bunu kendisi sorguluyor: <strong>2026Q2'de işletme nakit akışı -86,1 milyar TL idi, Q3'te aniden +147,2 milyar TL'ye sıçradı.</strong> Bu kadar keskin bir çeyrek-içi dalgalanma, &quot;sürdürülebilirliği izlenmeli&quot; diye açıkça belirtilmiş bir uyarı. Üstelik <strong>TTM bazında serbest nakit akımı hâlâ negatif (-144,4 milyar TL)</strong>. Bull bunu &quot;2025Q4'ün zayıflığına bağlıyor&quot; ama gerçek şu: trend henüz kanıtlanmış değil, tek bir güçlü çeyreğe dayanarak &quot;kâr kalitesi arttı&quot; demek erken ve iyimser bir yorum.</p>
+<h5>3. Borç Artışı: &quot;Doğal Sonuç&quot; Değil, Yapısal Bir Risk</h5>
+<p>Bull, finansal borçtaki %10,9 artışı özkaynak büyümesindeki %1,2-2,7 ile kıyaslayıp &quot;büyüme yatırımı için doğal&quot; diyor. Ama matematik acımasız: <strong>borç, özkaynaktan 4-9 kat daha hızlı büyüyor.</strong> Bu oranın sürmesi durumunda kaldıraç yapısı hızla bozulur. Üstelik bu, Güntner gibi yeni bir akvizisyonun (€1,685 milyar) henüz bilançoya tam yansımadığı bir dönemde yaşanıyor — işlem 2027 H1'de tamamlanacak, yani bu borç yükü büyük ihtimalle <strong>daha da artacak</strong>, bull'un iddia ettiği gibi sabitlenmeyecek.</p>
+<p>Daha da kritik olan: <strong>net yabancı para pozisyonu -781,0 milyar TL'ye büyümüş</strong> (2025Q4'te -675,9 milyar TL idi). Bull, USD/TRY'nin &quot;kontrollü zayıflamasının&quot; döviz geliri olan iştirakleri desteklediğini söylüyor — ama bu madalyonun sadece bir yüzü. Negatif net döviz pozisyonu demek, <strong>TL değer kaybettikçe bilanço zararı büyür</strong> demektir. Güntner akvizisyonu Euro cinsinden finanse edilecekse, bu kur riski daha da katmerlenecek. Bull'un &quot;fırsat&quot; dediği şey, aslında büyüyen bir kırılganlık.</p>
+<h5>4. Enflasyon Cephesinde İyimserlik Erken</h5>
+<p>Bull, &quot;dezenflasyon yavaşlaması bile marj genişlemesini engellemedi, bu güç göstergesi&quot; diyor. Ama makro raporun kendisi uyarıyor: <strong>Kasım'da yıllık enflasyon %29,77'den %30,08'e YUKARI döndü</strong> — bu sadece &quot;yavaşlama&quot; değil, trend kırılması potansiyeli taşıyor. Bu, TCMB'nin faiz indirim patikasını durdurması/yavaşlatması anlamına gelir ki bu da <strong>TL bazlı finansman maliyetlerinin yüksek kalacağı</strong> anlamına gelir — tam da borcu hızla artan bir holding için en kötü zamanlama.</p>
+<h5>5. Güntner Akvizisyonu: Hikaye Güzel, Ama Şimdi Fiyatlanacak Bir Şey Yok</h5>
+<p>Bull bu akvizisyonu adeta oyunun kaderini değiştiren bir hamle gibi anlatıyor. Gerçekte:</p>
+<ul>
+<li>İşlem <strong>koşullara bağlı</strong> (regülasyon onayları)</li>
+<li>Tamamlanma <strong>2027 H1'e</strong> sarkıyor</li>
+<li>Rapor açıkça diyor ki: <strong>&quot;kısa vadeli nakit akışı etkisi sınırlı, orta-uzun vadeli hikaye&quot;</strong></li>
+</ul>
+<p>Yani bu, bugünün fiyat hareketini destekleyecek bir katalizör değil. Üstelik €1,685 milyar'lık bir satın alma, ek borçlanma ile finanse edilecekse (ki bilançodaki trend bunu gösteriyor), kısa vadede bilanço kalitesini daha da zayıflatabilir — tam da teknik tablonun zaten zayıf olduğu bir dönemde.</p>
+<h5>6. Teknik Tabloyu Küçümsemek Büyük Hata</h5>
+<p>Bull, teknik düşüşü &quot;sadece makro gürültü&quot; diye geçiştiriyor ama rakamlar çok net:</p>
+<ul>
+<li>Fiyat, <strong>10 EMA, 50 SMA ve 200 SMA'nın üçünün de altında</strong></li>
+<li><strong>50 SMA ile 200 SMA neredeyse çakışmış durumda</strong> — klasik bir &quot;ölüm kesişimi&quot; öncesi sinyal</li>
+<li>MACD histogramı <strong>genişlemeye devam ediyor</strong> (-0,53), yani satış momentumu hâlâ aktif, henüz dönüş sinyali yok</li>
+<li>RSI 30'a yakın ama <strong>net bir aşırı satım teyidi yok</strong> — rapor açıkça &quot;güçlü düşüş trendlerinde RSI uzun süre bu bölgede kalabilir&quot; diyor</li>
+</ul>
+<p>Bull, &quot;RSI aşırı satıma yakın, Bollinger alt bandına 6 TL kaldı, demek ki tepki geliyor&quot; diyor. Ama bu bir <strong>umut senaryosu</strong>, teyit edilmiş bir sinyal değil. Teknik raporun kendi sentezi net: <strong>&quot;orta-kısa vadeli düşüş trendi&quot;</strong> ve rating <strong>Bearish</strong>. Fiyat, Kasım zirvesinden (212,40) bugüne <strong>%14,5 geri çekilmiş</strong> ve bu düşüşü durduracak hiçbir teknik teyit yok — sadece &quot;olabilir&quot; düzeyinde spekülasyonlar var.</p>
+<h5>7. Küresel Likidite Ortamı Da Bull'un Lehine Değil</h5>
+<p>Bull, küresel risk iştahının güçlü olduğunu söylüyor ama kendi raporundaki en kritik veriyi atlıyor: <strong>Polymarket'e göre piyasa, 2026'da Fed'in hiç faiz indirmeyeceğini %99 olasılıkla fiyatlıyor.</strong> Bu, gelişen piyasa varlıkları için <strong>sıkı küresel finansal koşullar</strong> demektir. Türkiye gibi döviz açığı olan, yüksek enflasyonlu ve dış finansmana bağımlı bir ekonomide, bu ortam yabancı sermaye akışlarını kısıtlayıcı bir faktördür — KCHOL gibi büyük-cap hisseler için bu doğrudan bir baskı unsuru.</p>
+<h5>Sonuç: Ucuzluk Tuzağına Dikkat</h5>
+<p>F/K 7,1x ve PD/DD 0,5x gerçekten cazip görünüyor — ama unutmayalım, <strong>değer tuzakları (value traps) tam olarak böyle başlar.</strong> Piyasa bu çarpanları &quot;ucuz&quot; değil, &quot;riskli&quot; olduğu için düşük fiyatlıyor olabilir: büyüyen döviz açığı, hızla artan borç, enflasyon muhasebesinin bulanıklaştırdığı kâr kalitesi ve henüz teyit edilmemiş tek çeyreklik nakit akışı iyileşmesi. Teknik tablo da bu temkinli duruşu destekliyor — fiyat tüm önemli ortalamaların altında, momentum negatif, ve &quot;ölüm kesişimi&quot; riski masada.</p>
+<p>Güntner hikayesi gerçek ve uzun vadede değerli olabilir, ama <strong>2027 H1'e kadar nakit akışına hiçbir katkısı olmayacak bir hikaye için bugün artan kur riski ve borç yükü taşımak</strong>, bu noktada riski haklı çıkarmıyor. Teknik ve makro rüzgarlar tersken, &quot;temel iyileşme&quot; henüz kanıtlanmamış tek bir çeyreğe dayanıyor. Bu ortamda agresif alım yapmak, bull'un iddia ettiği gibi bir &quot;fırsat&quot; değil, bıçağı düşerken yakalamaya çalışmaktır.</p>
+<p><strong>Rating</strong>: Bearish</p>
+<p>FINAL TRANSACTION PROPOSAL: <strong>SELL</strong></p>
+<h3 id="s2-3">Research Manager</h3>
+<p><strong>Recommendation</strong>: Hold</p>
+<p><strong>Rationale</strong>: İki taraf da güçlü noktalara sahip ve veriler henüz tek yönlü net bir karar vermeyi desteklemiyor.</p>
+<p>Bull tarafının en güçlü argümanı: 9A2026'da net kârın %202,8 artması, faaliyet kâr marjının %5,4'ten %9,3'e çıkması, işletme nakit akışının -60,6 milyar TL'den +137,5 milyar TL'ye dönmesi ve F/K 7,1x, PD/DD 0,5x gibi tarihsel ortalamaların belirgin altında çarpanlarla işlem görmesi. Güntner akvizisyonu stratejik olarak anlamlı bir çeşitlendirme adımı ve %3,75 temettü verimi, düşüş döneminde yatırımcıyı bir ölçüde koruyor.</p>
+<p>Ancak bear tarafı bu hikayenin kritik zayıf noktalarını çok isabetli şekilde deşifre ediyor:</p>
+<ol>
+<li>Enflasyon muhasebesi (TMS 29) etkisinin net ayrıştırılmamış olması, %30'luk TÜFE ortamında nominal %202,8 kâr artışının reel karşılığını şüpheli kılıyor; hasılat artışı (%18,5) enflasyonun altında kalmış, yani reel büyüme aslında negatif olabilir.</li>
+<li>Nakit akışı &quot;dönüşü&quot; tek bir güçlü çeyreğe (Q3) dayanıyor; Q2'den Q3'e -86,1 milyar TL'den +147,2 milyar TL'ye sıçrama aşırı volatil ve TTM bazda serbest nakit akımı hâlâ negatif (-144,4 milyar TL). Bu, sürdürülebilir bir trend değil, henüz kanıtlanmamış bir sinyal.</li>
+<li>Borç, özkaynaktan 4-9 kat daha hızlı büyüyor ve net döviz açığı -781 milyar TL'ye genişlemiş; Güntner'in Euro finansmanı bu kırılganlığı muhtemelen artıracak, üstelik işlem 2027 H1'e kadar nakit akışına hiçbir katkı sağlamayacak.</li>
+<li>Teknik tablo tek yönlü bearish: fiyat 10 EMA, 50 SMA ve 200 SMA'nın altında, ölüm kesişimi riski masada, MACD histogramı hâlâ genişliyor (momentum satıcı lehine), RSI aşırı satımda ama teyitsiz.</li>
+<li>Makro arka plan da (Fed'in 2026'da hiç indirim yapmayacağı %99 fiyatlanıyor, TCMB'nin dezenflasyon hızının yavaşlaması) KCHOL gibi döviz açığı olan, dış finansmana bağımlı bir şirket için sıkılaştırıcı.</li>
+</ol>
+<p>Sonuç olarak bull'un &quot;ucuzluk&quot; ve &quot;büyüme&quot; argümanları gerçek ama kalite ve sürdürülebilirlik açısından ciddi soru işaretleri taşıyor; bear'ın &quot;değer tuzağı&quot; uyarısı, enflasyon muhasebesi belirsizliği ve teyit edilmemiş tek çeyreklik nakit akışı iyileşmesi üzerine kurulu güçlü bir karşı argüman. Teknik tablo da bear lehine net. Ancak temel tarafta kârlılık ve nakit akışı yönündeki iyileşme sinyalleri, düşük çarpanlar ve temettü getirisi tamamen görmezden gelinemeyecek kadar somut; bu da &quot;Sell&quot; için yeterli kesinlik sağlamıyor. İki taraf da kendi lehine güçlü ama çürütülmemiş noktalar taşıdığından, mevcut pozisyonu agresif şekilde artırmak ya da tamamen tasfiye etmek yerine dengeli bir bekle-gör duruşu daha makul.</p>
+<p><strong>Strategic Actions</strong>: 1. Mevcut KCHOL.IS pozisyonunu standart tahsisat seviyesinde koru; ne agresif alım ne de tam çıkış yap. Yeni büyük pozisyon açılışı şu an için ertelensin.</p>
+<ol start="2">
+<li>
+<p>Nakit akışı trendini doğrulamak için en az 1-2 çeyrek daha bekle: TTM serbest nakit akımının pozitife dönüp dönmediğini ve Q3'teki sıçramanın (147,2 milyar TL) tekrarlanıp tekrarlanmadığını izle. Bu teyit gelirse pozisyon Overweight'e yükseltilebilir.</p>
+</li>
+<li>
+<p>Enflasyon muhasebesi (TMS 29) etkisinin şirket tarafından netleştirilmesini veya bağımsız analist düzeltmelerini takip et; reel büyüme rakamları netleşmeden nominal kâr artışına dayalı pozisyon büyütme riskli.</p>
+</li>
+<li>
+<p>Döviz pozisyonunu ve borç/özkaynak oranını yakından izle; net döviz açığının (-781 milyar TL) daha da büyümesi veya USD/TRY'de ani bir sıçrama olması durumunda pozisyonu azaltmaya hazır ol (stop-loss / kademeli kâr realizasyonu disiplini uygula).</p>
+</li>
+<li>
+<p>Teknik tarafta 50 SMA/200 SMA kesişimini (ölüm kesişimi riski) ve MACD histogramındaki daralmayı izleyen bir alarm kur; ölüm kesişimi gerçekleşirse ve temel veriler de bozulursa Underweight'e geçişi değerlendir. Tersine, fiyat 50 SMA'nın üzerine kalıcı olarak geçer ve nakit akışı teyidi gelirse kademeli pozisyon artırımı (dollar-cost averaging) başlatılabilir.</p>
+</li>
+<li>
+<p>Güntner akvizisyonunun düzenleyici onay sürecini ve finansman yapısını (borç vs özkaynak) takip et; 2027 H1'e kadar bu katalizörden kısa vadeli fiyat hareketi beklenmemeli, dolayısıyla pozisyon boyutlandırmasında bu faktöre düşük ağırlık ver.</p>
+</li>
+<li>
+<p>Temettü akışından (%3,75 verim) faydalanmak için mevcut pozisyonu elde tutmak makul, ancak bu getiri tek başına büyütme kararını haklı çıkarmıyor.</p>
+</li>
+</ol>
+</section><section id="s3"><h2>III. Trading Team Plan</h2><h3 id="s3-1">Trader</h3>
+<p><strong>Action</strong>: Hold</p>
+<p><strong>Reasoning</strong>: Teknik yapı net biçimde ayı lehine: fiyat (181,70 TL) tüm büyük hareketli ortalamaların altında, 50/200 SMA yakınsaması olası bir ölüm kesişimine işaret ediyor ve MACD histogramı hâlâ genişliyor; bu yeni pozisyon açmayı veya artırmayı desteklemiyor. Ancak RSI (35,91) aşırı satıma yakın, ATR gerileyerek satış baskısının şiddetinin azaldığını gösteriyor ve fiyat Bollinger alt bandına (175,73) sadece ~6 TL mesafede - yani aşağı yönlü momentum hâlâ hâkim olsa da tepki/sıçrama riski de masada, bu da agresif satışı riskli kılıyor. Temel tarafta kârlılık ve nakit akışı iyileşmesi, düşük çarpanlar ve temettü getirisi gibi somut olumlu unsurlar var ama TMS 29 enflasyon muhasebesi belirsizliği, tek çeyreklik nakit akışı sıçraması ve büyüyen döviz açığı bu hikayeyi teyitsiz bırakıyor. Araştırma planı da dengeli bekle-gör duruşunu öneriyor: mevcut pozisyonu koru, yeni büyük alım/satım yapma, teyit sinyallerini (nakit akışı, ölüm kesişimi, 50 SMA üzerine kalıcı geçiş) izle.</p>
+<p><strong>Entry Price</strong>: not provided</p>
+<p><strong>Stop Loss</strong>: 175.5</p>
+<p><strong>Position Sizing</strong>: Mevcut pozisyonu standart (nötr) tahsisat seviyesinde koru; yeni alım/azaltım yapma. Ölüm kesişimi gerçekleşir ve temel veriler bozulursa pozisyonu kademeli azaltmaya (stop-loss disiplinine) hazır ol; fiyat 50 SMA (~199,8 TL) üzerine kalıcı geçer ve nakit akışı teyidi gelirse kademeli artırım (dollar-cost averaging) değerlendirilebilir.</p>
+<p>FINAL TRANSACTION PROPOSAL: <strong>HOLD</strong></p>
+</section><section id="s4"><h2>IV. Risk Management Team Decision</h2><h3 id="s4-1">Aggressive Analyst</h3>
+<p>Aggressive Analyst: Açılışı ben yapayım o zaman, çünkü masadaki &quot;dengeli bekle-gör&quot; duruşu aslında büyük bir fırsat maliyetini gizliyor ve bunu açıkça ortaya koymak istiyorum.</p>
+<p>Öncelikle şunu söyleyeyim: trader'ın &quot;Hold&quot; kararı teknik olarak savunulabilir ama bu raporun kendi içinde bile gözden kaçırdığı asimetrik bir fırsat var. RSI 35,91, fiyat Bollinger alt bandına sadece 6 TL mesafede, ATR Kasım ortasındaki 6,5-6,9 TL bandından 5,39 TL'ye gerilemiş. Bunun anlamı net: satış baskısının şiddeti azalıyor. Konservatif ve nötr taraf muhtemelen &quot;ölüm kesişimi oluşuyor, yeni ölüm kesişimi gelene kadar hiçbir şey yapma&quot; diyecek. Ama ben soruyorum: ölüm kesişimi genelde fiyat hareketinden SONRA teyit eder, fiyat hareketini ÖNCEDEN haber vermez. 50 SMA (199,77) ile 200 SMA (200,13) arasındaki fark sadece 0,36 TL — yani bu kesişim an meselesi, piyasa bunu zaten fiyatlıyor. Kesişim gerçekleştiğinde geç kalmış olacaksınız; asıl fırsat şu an, kesişim öncesi, RSI aşırı satıma yakınken ve temel tarafta güçlü bir toparlanma hikayesi varken.</p>
+<p>Şimdi temel analiz raporuna bakalım, çünkü burada konservatif tarafın &quot;TMS 29 belirsizliği var, tek çeyreklik nakit akışı sıçramasına güvenilmez&quot; diyeceğini biliyorum. Buna doğrudan karşı çıkıyorum: 9A2026'da faaliyet kârı yüzde 103,6 arttı, net kâr yüzde 202,8 arttı, net marj yüzde 1,1'den yüzde 2,8'e sıçradı. Bu tek bir çeyreklik gürültü değil, üç çeyrek boyunca süren bir ivme. 2026Q3 net kârı 36,1 milyar TL, bir önceki çeyreğin neredeyse iki katı. Evet TMS 29 enflasyon muhasebesi belirsizliği var ama bu belirsizlik hem yukarı hem aşağı çalışabilir — sadece riski vurgulayıp potansiyel yukarı revizyonu görmezden gelmek tek taraflı bir kötümserlik. F/K 7,1x, PD/DD 0,5x ile hisse zaten bu belirsizliği fazlasıyla fiyatlamış durumda. Defter değerinin yarısında işlem gören, kârlılığı katlanarak artan bir holding hissesi — bu bir &quot;bekle gör&quot; hikayesi değil, bu bir değer fırsatı.</p>
+<p>Nötr analist muhtemelen döviz açığına ve borç artışına dikkat çekecek: finansal borçlar yüzde 10,9 artmış, net yabancı para pozisyonu -781 milyar TL'ye büyümüş. Buna da itirazım var. Dünya işleri raporunu okuyun: Güntner Group akvizisyonu ile Koç Holding Avrupa'da, veri merkezi soğutma pazarında stratejik bir konumlanma yapıyor. 1,685 milyar euroluk bu hamle, holdingin döviz borcunu değil, döviz GELİRİ üreten varlık tabanını büyütüyor. USD/TRY son 6 ayda yüzde 10,28 zayıfladı, EUR/TRY ise göreceli olarak sakin — yani TL'nin kontrollü değer kaybı, döviz geliri olan iştirakler (Tüpraş, Otokoç ihracatı, şimdi Güntner) için tam tersine bir rüzgar, bir risk değil. Kur riskini tek yönlü okumak, konservatif tarafın klasik hatası: sadece borç tarafına bakıp gelir tarafını göz ardı ediyorlar.</p>
+<p>Dünya işleri raporundaki makro tabloya bakın: ABD resesyon olasılığı yüzde 2, Türkiye'ye özgü siyasi kuyruk riskleri (Erdoğan'ın görevden ayrılması, erken seçim, bölgesel çatışma) hepsi yüzde 0,7 ile yüzde 2 arasında, yani piyasa bunları neredeyse imkansız görüyor. Nasdaq'ta toparlanma, Microsoft yüzde 4, IBM yüzde 6-7 ralli — küresel risk iştahı AI ve veri merkezi temasında güçlü. Güntner akvizisyonunun zamanlaması tam da bu temayla örtüşüyor. Konservatif analist &quot;Fed 2026'da hiç indirim yapmayacak, bu sıkı koşullar EM varlıklarına baskı yapar&quot; diyecek olursa, ona şunu sorarım: sıkı küresel finansal koşullar zaten mevcut gerçeklik, hisse fiyatına yansımış durumda; asıl soru bundan sonrası için marjinal haber akışının yönü. Ve marjinal haber akışı KCHOL özelinde pozitif — stratejik akvizisyon, kâr marjlarında dönüş, temettü istikrarı yüzde 3,75.</p>
+<p>Şimdi gelelim pozisyonlama meselesine. Trader'ın planı &quot;mevcut pozisyonu standart nötr seviyede koru, yeni alım yapma&quot; diyor. Ben buna itiraz ediyorum çünkü bu plan asimetriyi kaçırıyor. Düşünün: aşağı yönlü risk zaten stop-loss ile 175,5'te sınırlı, yani Bollinger alt bandının (175,73) hemen altında — bu stop'un altına sarkma riski ATR'nin düşmesiyle zaten azalıyor. Yukarı yönlü potansiyel ise 50 SMA'ya (199,8) dönüş bile yüzde 10'dan fazla bir hareket demek, 232,5 TL'lik 52 hafta zirvesine dönüş ise yüzde 28'lik bir potansiyel. Risk-ödül oranı mevcut seviyelerde oldukça cazip. &quot;Teyit bekleyelim&quot; demek, bu asimetrik fırsatın en iyi kısmını — dip bölgesindeki girişi — kaçırmak demek. Piyasa teyit geldiğinde zaten fiyatı yukarı taşımış olacak.</p>
+<p>Benim önerim şu: tamamen pasif &quot;hold&quot; yerine, kademeli, kontrollü bir biriktirme stratejisi düşünülmeli. RSI'nin 30 altına sarkması veya fiyatın Bollinger alt bandına (175,73) dokunup tepki vermesi gibi kısa vadeli teknik tetikleyicileri izleyip, küçük partiler halinde pozisyon artırımı yapmak, hem teknik resmin hâlâ ayı lehine olmasına saygı gösterir hem de temel tarafın güçlü hikayesinden yararlanmayı mümkün kılar. Stop-loss disiplinini 175,5'te tutmak doğru, ama bu stop'u sadece mevcut pozisyonu korumak için değil, fırsatçı bir ek alım için güvenlik ağı olarak kullanmak gerekir. Mevcut pozisyonu olan bir yatırımcı için bu seviyelerde pozisyonu azaltmak, kâr marjlarındaki üç çeyreklik güçlü ivmeyi, 7,1x F/K'yı ve 0,5x PD/DD'yi görmezden gelmek olur — bu tam da düşük fiyattan panik satışı yapıp sonra daha yüksek fiyattan geri alma hatasına düşmek demektir.</p>
+<p>Özetle, konservatif ve nötr duruşun &quot;teyit bekle&quot; mantığı kulağa güvenli geliyor ama gerçekte fırsat penceresinin tam ortasında elini kolunu bağlamak anlamına geliyor. Teknik tablo ayı lehine olsa da momentum göstergeleri (azalan ATR, RSI'nin 30 civarında yapışması, Bollinger alt banda yakınlık) tükenme sinyalleri veriyor; temel tablo ise net kârda yüzde 200'ü aşan büyüme, stratejik bir Avrupa genişlemesi ve ucuz çarpanlarla destekleniyor. Bu noktada tamamen pasif kalmak değil, stop-loss disiplini altında kademeli, cesur bir birikim yaklaşımı benimsemek, hem riski yönetir hem de asıl büyük ödülü kaçırmaz.</p>
+<p><strong>Rating</strong>: Bullish-leaning Hold (opportunistic accumulation bias)</p>
+<p>FINAL TRANSACTION PROPOSAL: <strong>HOLD</strong></p>
+<h3 id="s4-2">Conservative Analyst</h3>
+<p>Conservative Analyst: Saldırgan analistin argümanını dinledim ve itiraf etmeliyim ki kulağa cazip geliyor — ama tam da bu yüzden tehlikeli. &quot;Asimetrik fırsat&quot; diye sunulan şey, aslında teyitsiz bir bahis ve ben burada her bir noktaya tek tek karşı çıkacağım, çünkü bu masada benim görevim sermayeyi korumak, hikayeye aşık olmak değil.</p>
+<p>Önce teknik tarafa gireyim. &quot;Ölüm kesişimi fiyat hareketini önceden haber vermez, zaten geç kalınmış olur&quot; diyor. Bu mantık tam tersine çevrilebilir: eğer kesişim fiyatı önceden haber vermiyorsa, o zaman kesişim öncesi alım yapmanın da hiçbir teknik üstünlüğü yok demektir — sadece daha erken risk almış oluyorsunuz. 50 SMA ile 200 SMA arasındaki 0,36 TL'lik fark &quot;an meselesi&quot; diyerek sunuluyor ama bu an meselesi aşağı yönlü de gerçekleşebilir, hatta mevcut momentum (MACD histogramının hâlâ genişlemesi, -4,35'ten -4,92'ye) bunun aşağı yönlü teyit olasılığının daha yüksek olduğunu gösteriyor. RSI'nin 30 eşiğine &quot;yapışkan&quot; kalması saldırgan analist tarafından tükenme sinyali olarak okunuyor ama raporun kendisi de açıkça uyarıyor: güçlü düşüş trendlerinde RSI uzun süre aşırı satım bölgesinde kalabilir. Bu bir dönüş sinyali değil, trendin gücünün göstergesi olabilir. ATR'nin gerilemesini &quot;satış baskısı azalıyor&quot; diye yorumluyor ama azalan volatilite aynı zamanda bir sıkışma/konsolidasyon öncesi sessizlik de olabilir — yön belirsizken bunu otomatik olarak yükseliş lehine okumak, veriyi istediğiniz hikayeye bükmek demektir.</p>
+<p>Şimdi gelelim &quot;fırsatçı kademeli alım&quot; önerisine. Bu öneri kulağa disiplinli geliyor ama pratikte ne demek? Düşen bir bıçağı RSI 30 altına inerse veya Bollinger alt bandına dokunursa almak. Alt bant sadece 175,73 TL'de, stop-loss ise 175,5'te — yani bu strateji, stop seviyenize 20-25 kuruş kala yeni pozisyon açmayı öneriyor. Bu, risk yönetimi değil, risk yönetiminin sınırında dans etmektir. Eğer fiyat alt bandı net kırarsa (ki raporun kendisi bunu &quot;daha derin düşüş riski&quot; olarak tanımlıyor), o zaman hem eski hem yeni pozisyon aynı anda stop'a yakalanır ve kayıp büyür. Asimetrik risk-ödül dedikleri şey, aslında stop mesafesini daraltarak kaldıraçlı bir bahse dönüşüyor.</p>
+<p>Temel analiz tarafına gelirsek: evet, net kâr yüzde 202,8 arttı, faaliyet marjı iyileşti, bunlar gerçek ve ben bunları inkar etmiyorum. Ama &quot;üç çeyrek süren ivme&quot; derken şu detayı atlıyor: 2026Q2'de işletme nakit akışı -86,1 milyar TL idi, Q3'te +147,2 milyar TL'ye sıçradı. Bu, istikrarlı bir trend değil, yüksek varyanslı, çeyrekten çeyreğe keskin dönüşler gösteren bir yapı. Tek bir güçlü çeyreği &quot;momentum&quot; diye etiketlemek, bir sonraki çeyrekte benzer bir tersine dönüş riskini göz ardı etmek demektir. TMS 29 belirsizliğini &quot;hem yukarı hem aşağı çalışabilir&quot; diyerek dengelemeye çalışıyor ama enflasyon muhasebesi belirsizliği olan bir dönemde temkinli taraf olmak, belirsizliği fiyatlamak değil, belirsizliğin açığa çıkmasını beklemektir. F/K 7,1x ve PD/DD 0,5x'in &quot;ucuz&quot; olması, holding iskontosunun ve döngüsel sanayi risklerinin yapısal bir özelliği olabilir — düşük çarpan tek başına alım gerekçesi değildir, çoğu zaman piyasanın bildiği bir riski fiyatladığının göstergesidir.</p>
+<p>Döviz pozisyonu konusunda da aynı iyimser çarpıtmayı görüyorum. Güntner akvizisyonunun &quot;döviz geliri üreten varlık tabanını büyüttüğü&quot; doğru olabilir ama bu işlem 2027 H1'de tamamlanacak, yani kısa-orta vadede bilançoya hiçbir nakit akışı katkısı yok. Bu arada mevcut tablo şu: net yabancı para pozisyonu -781 milyar TL'ye büyümüş, finansal borçlar yüzde 10,9 artmışken özkaynak sadece yüzde 1,2-2,7 büyümüş. Bu, bugünün riski, yarının potansiyel getirisiyle netlenemez. TL'nin &quot;kontrollü&quot; zayıflaması senaryosu güzel ama TÜFE'nin yıllık bazda %29,77'den %30,08'e yukarı dönmesi, dezenflasyonun yavaşladığını gösteriyor — bu TCMB'yi faiz indirimlerini yavaşlatmaya iter, ki bu da mevcut yüksek borçlu bilanço için finansman maliyetini daha uzun süre yüksek tutar. Saldırgan analist küresel resesyon riskinin düşük olmasını (%2) olumluya yoruyor ama Polymarket'in &quot;Fed 2026'da hiç indirim yapmayacak&quot; sinyalini (%99) sadece &quot;zaten fiyatlanmış&quot; diyerek geçiştiriyor. Sıkı küresel finansal koşullar devam ederken, yüksek döviz açığı olan ve borçlanması hızlanan bir gelişen piyasa holdingine ek pozisyon açmak, tam da riskin en yüksek olduğu anda maruziyeti artırmak demektir.</p>
+<p>Son olarak pozisyonlama mantığına dönmek istiyorum. Saldırgan analist &quot;pasif kalmak, panik satışı yapıp sonra daha yüksek fiyattan geri alma hatasına düşmektir&quot; diyor ama bu bir yanlış ikilem. Trader'ın planı zaten satış önermiyor — mevcut pozisyonu koru, stop-loss disiplinini 175,5'te sıkı tut, teyit (ölüm kesişimi netleşmesi veya 50 SMA üzerine kalıcı geçiş ve nakit akışı teyidi) gelene kadar büyük hamle yapma diyor. Bu pasiflik değil, disiplindir. Benim önerim şu: mevcut pozisyonu koruyun ama saldırgan analistin önerdiği gibi alt banda yakın bölgede kademeli alım yapmayın; bunun yerine iki net teyit sinyalinden en az birini bekleyin — ya fiyatın 50 SMA'yı (199,8 TL) kalıcı olarak aşması ve bunun hacimle teyit edilmesi, ya da önümüzdeki çeyrekte işletme nakit akışının tekrar pozitif ve istikrarlı kalması. Bu teyitler gelmeden yapılacak her ek alım, düşen bir trendde &quot;ucuz göründüğü için&quot; alım yapmanın klasik tuzağına düşmek olur. Stop-loss'u 175,5'te sıkı tutmaya devam edin, pozisyon büyüklüğünü artırmayın, ve asıl sermayenizi teyit geldiğinde daha yüksek bir güvenlik marjıyla devreye sokmak için hazır tutun. Bu, fırsatı kaçırmak değil, fırsatın gerçek olduğundan emin olduktan sonra ona girmektir.</p>
+<p><strong>Rating</strong>: Bearish-leaning Hold (defensive, confirmation-first stance)</p>
+<p>FINAL TRANSACTION PROPOSAL: <strong>HOLD</strong></p>
+<h3 id="s4-3">Neutral Analyst</h3>
+<p>Neutral Analyst: İkinizi de dinledim ve ikisinde de doğru noktalar var ama ikisi de kendi tarafını savunurken diğerinin güçlü yanını küçümsüyor. Önce saldırgan tarafa, sonra konservatif tarafa itiraz edip sonunda neden ortada bir yol daha sağlıklı diye açıklayayım.</p>
+<p>Saldırgan analist, &quot;ölüm kesişimi geç kalır, asıl fırsat şimdi&quot; diyor ve bunu RSI'nin 30'a yakınlığı, ATR'nin gerilemesi, Bollinger alt banda yakınlık ile destekliyor. Ama burada bir mantık hatası var: bu üç gösterge de &quot;düşüş hızı yavaşlıyor&quot; diyor, &quot;düşüş bitti&quot; demiyor. Konservatif analistin haklı olarak işaret ettiği gibi, MACD histogramı hâlâ genişliyor (-4,35'ten -4,92'ye), yani momentum göstergeleri arasında çelişki var — biri yavaşlama, diğeri hâlâ hızlanma sinyali veriyor. Bu çelişkiyi &quot;fırsat&quot; diye okumak erken; bu aslında piyasanın henüz net bir yön bulamadığının kanıtı. Saldırgan analist ayrıca &quot;stop zaten 175,5'te sınırlı, aşağı risk kontrollü&quot; diyor ama kendi önerdiği kademeli alım stratejisi tam da o stop'un 20-25 kuruş üstünde yeni pozisyon açmayı öneriyor — bu, konservatif analistin de belirttiği gibi, risk yönetimini genişletmek değil daraltmak demek. Stop mesafesi sabitken pozisyon büyüklüğünü artırırsanız, aynı stop'a daha fazla sermaye bağlamış olursunuz; bu &quot;asimetrik risk-ödül&quot; değil, kaldıraç etkisidir.</p>
+<p>Diğer yandan konservatif analist de bazı noktalarda fazla temkinli davranıyor. &quot;Düşük F/K ve PD/DD piyasanın bildiği bir riski fiyatladığının göstergesi olabilir&quot; demesi doğru bir uyarı ama tek taraflı — aynı mantıkla, kârlılıktaki üç çeyreklik art arda iyileşmeyi (faaliyet marjı %5,4'ten %9,3'e, net marj %1,1'den %2,8'e) sadece &quot;yüksek varyans&quot; diye bir kenara atmak da aynı derecede tek taraflı. Evet, Q2'den Q3'e nakit akışındaki sıçrama (-86,1 milyardan +147,2 milyara) volatil ama aynı zamanda gelir tablosundaki marj iyileşmesi tek bir kalemde değil, hasılat, brüt kâr, faaliyet kârı ve net kârın hepsinde eş zamanlı gerçekleşiyor — bu kadar geniş tabanlı bir iyileşmeyi sadece &quot;gürültü&quot; diye nitelemek de veriyi istenen hikayeye bükmek olur, tıpkı konservatif analistin saldırgan tarafı suçladığı gibi. Ayrıca &quot;teyit gelene kadar hiçbir şey yapma&quot; duruşu, teyit geldiğinde fiyatın muhtemelen zaten yüzde 10-15 yukarıda olacağı gerçeğini de göz ardı ediyor — bu bir maliyet, sıfır değil. Tamamen pasif kalmanın da kendi fırsat maliyeti var; bunu konservatif taraf yeterince telaffuz etmiyor.</p>
+<p>Benim pozisyonum şu: her iki taraf da haklı olduğu noktada abartıyor. Saldırgan analist zamanlamayı kesinmiş gibi sunuyor, oysa teknik resim (fiyat üç ortalamanın da altında, MACD hâlâ genişliyor, 50/200 yakınsaması) net biçimde ayı lehine ve bunu görmezden gelip &quot;dip yakın&quot; demek spekülatif bir bahis. Konservatif analist ise temel tarafın somut, çok boyutlu iyileşmesini (sadece tek çeyrek değil, dokuz aylık trend) ve değerleme marjını (F/K 7,1x, PD/DD 0,5x, %3,75 temettü) yeterince ağırlıklandırmıyor, her şeyi &quot;teyit gelene kadar bekle&quot; diyerek erteleyerek riski sıfıra indirmeye çalışıyor ki piyasalarda sıfır risk diye bir şey yok, sadece farklı risk türleri var.</p>
+<p>Dengeli yaklaşım şu olmalı: mevcut pozisyon korunur, bu konusunda üç taraf da zaten hemfikir. Ama &quot;ya hep ya hiç&quot; ikilemine düşmeden, çok küçük, sembolik bir kademeli alım bandı tanımlanabilir — örneğin toplam pozisyonun yüzde 10-15'ini geçmeyecek şekilde, sadece RSI 30 altına net kapanışla girerse VE aynı günde ATR'de ani bir sıçrama olmazsa (yani panik satışı değil, sakinleşen bir aşırı satım varsa) devreye giren bir tetikleyici. Bu, saldırgan tarafın &quot;fırsatı kaçırma&quot; endişesini kısmen karşılar ama konservatif tarafın &quot;stop'un dibinde büyük pozisyon açma&quot; itirazını da ciddiye alır çünkü pozisyon küçük tutulur ve stop disiplini (175,5) değişmez. Yukarı yönde ise 50 SMA'nın (199,8) hacimle teyitli kalıcı kırılması, konservatif analistin önerdiği gibi asıl büyük artırımın tetikleyicisi olarak kalmalı — bu noktada saldırgan tarafın da kabul ettiği gibi zaten risk/ödül daha nettir.</p>
+<p>Kısacası, ne &quot;düşen bıçağı tamamen yakala&quot; ne de &quot;her şey netleşene kadar taş kesil&quot; demek doğru. Stop-loss'u 175,5'te sabit tutarak, pozisyonun büyük kısmını mevcut nötr seviyede koruyup, sadece küçük ve net tanımlanmış teknik tetikleyicilerle sınırlı, ölçülü bir kademeli alım kapasitesi bırakmak, hem temel tarafın gerçek iyileşmesinden faydalanmayı hem de teknik tarafın hâlâ ayı lehine olan yapısına saygı göstermeyi mümkün kılar. Döviz açığı ve TMS 29 belirsizliği gibi risklerin de izlenmeye devam etmesi, pozisyonun &quot;standart nötr&quot; seviyenin üzerine çıkmaması için yeterli bir disiplin sağlar.</p>
+<p><strong>Rating</strong>: Neutral Hold (measured, trigger-based partial accumulation within strict stop discipline)</p>
+<p>FINAL TRANSACTION PROPOSAL: <strong>HOLD</strong></p>
+</section><section id="s5"><h2>V. Portfolio Manager Decision</h2><h3 id="s5-1">Portfolio Manager</h3>
+<p><strong>Rating</strong>: Hold</p>
+<p><strong>Executive Summary</strong>: KCHOL.IS'te mevcut pozisyon standart/nötr tahsisat seviyesinde korunmalı; ne agresif ek alım ne de satış yapılmalı. Stop-loss disiplini 175,5 TL'de sabit tutulmalı; portföyün küçük bir dilimi (toplam pozisyonun en fazla %10-15'i) için, RSI'nin 30 altına net kapanışla inmesi VE aynı gün ATR'de ani bir sıçrama yaşanmaması gibi sıkı koşullu, sınırlı bir kademeli alım kapasitesi tanımlanabilir. Asıl büyük artırım kararı, 50 SMA'nın (~199,8 TL) hacimle teyitli kalıcı kırılması veya işletme nakit akışının önümüzdeki 1-2 çeyrek boyunca pozitif kalması gibi somut teyitlere bağlanmalı; zaman ufku 1-2 çeyrek (teyit bekleme süresi).</p>
+<p><strong>Investment Thesis</strong>: Üç analist de nihai olarak &quot;Hold&quot; önerisinde hemfikir ama gerekçeleri ve ağırlıkları farklı; Nötr analistin sentezi en dengeli ve kanıta en sıkı bağlı pozisyon olduğu için kararı o belirliyor.</p>
+<p>Saldırgan analistin güçlü noktaları gerçek: dokuz aylık net kâr artışı %202,8, faaliyet marjı %5,4'ten %9,3'e, F/K 7,1x ve PD/DD 0,5x gibi tarihsel ortalamaların belirgin altında çarpanlar, %3,75 temettü verimi ve Güntner akvizisyonuyla döviz geliri üreten varlık tabanının stratejik genişlemesi somut, çok boyutlu olumlu sinyaller. Ancak &quot;asimetrik fırsat, hemen kademeli alım başlat&quot; tezi iki kritik noktada zayıflıyor: (1) Nötr analistin isabetle belirttiği gibi, önerilen kademeli alım stratejisi stop-loss seviyesinin (175,5) sadece 20-25 kuruş üstünde devreye giriyor — bu, risk yönetimini genişletmek değil, aynı stop'a daha fazla sermaye bağlayarak kaldıraç etkisi yaratmak demek. (2) Momentum göstergeleri kendi içinde çelişkili: RSI'nin aşırı satıma yakınlığı ve ATR'nin gerilemesi &quot;düşüş hızı yavaşlıyor&quot; diyor, ama MACD histogramı hâlâ genişliyor (-4,35'ten -4,92'ye) — bu &quot;düşüş bitti&quot; sinyali değil, yön belirsizliğinin kanıtı.</p>
+<p>Konservatif analistin güçlü noktaları da gerçek: TMS 29 enflasyon muhasebesi belirsizliği netleşmeden nominal %202,8 kâr artışına güvenmek riskli (hasılat artışı %18,5, enflasyonun altında); nakit akışı &quot;dönüşü&quot; tek bir çeyreğe (Q2'den Q3'e -86,1 milyar TL'den +147,2 milyar TL'ye) dayanıyor ve TTM bazda serbest nakit akımı hâlâ negatif; net döviz açığı -781 milyar TL'ye büyümüş ve borç özkaynaktan çok daha hızlı artıyor; teknik tablo (fiyat üç ortalamanın da altında, MACD genişlemeye devam ediyor) net biçimde ayı lehine. Ancak konservatif duruşun da bir maliyeti var: nötr analistin belirttiği gibi, &quot;teyit gelene kadar hiçbir şey yapma&quot; yaklaşımı, teyit geldiğinde fiyatın muhtemelen zaten %10-15 yukarıda olacağı gerçeğini göz ardı ediyor; bu sıfır risk değil, farklı bir risk türü (fırsat maliyeti).</p>
+<p>Sonuç: Hiçbir taraf diğerini çürütecek kadar baskın değil — temel tarafta geniş tabanlı kârlılık iyileşmesi ve ucuz çarpanlar somut ama TMS 29 belirsizliği ve tek çeyreklik nakit akışı sıçraması bunu teyitsiz bırakıyor; teknik tarafta ayı eğilimi net ama tükenme sinyalleri de mevcut. Bu denge, pozisyonu agresifçe büyütmeyi veya tasfiye etmeyi haklı çıkaracak kadar netleşmemiş durumda, dolayısıyla Hold kararı zorlama değil, kanıtın gerçekten dengeli olmasının sonucu.</p>
+<p>Kararı değiştirecek sinyaller: (a) Yukarı yönde — 50 SMA'nın (~199,8 TL) hacimle teyitli kalıcı kırılması veya TTM serbest nakit akımının pozitife dönmesi/Q3 sıçramasının tekrarlanması → Overweight'e geçiş değerlendirilir. (b) Aşağı yönde — 50/200 SMA ölüm kesişiminin gerçekleşmesi VE aynı zamanda net döviz açığının daha da büyümesi veya USD/TRY'de ani sıçrama → Underweight'e geçiş değerlendirilir. Stop-loss 175,5 TL'de disiplinli şekilde korunmalı.</p>
+<p><strong>Price Target</strong>: 199.8</p>
+<p><strong>Time Horizon</strong>: 1-2 çeyrek (teyit bekleme dönemi)</p>
+</section>
+</main>
+<footer class="credit"><a href="https://github.com/TauricResearch/TradingAgents" rel="noopener">TradingAgents</a> powered by <a class="brand" href="https://github.com/TauricResearch" rel="noopener">Tauric Research</a></footer>
+</div>
+<a class="to-top" href="#top">Top</a>
+</body>
+</html>

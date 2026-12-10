@@ -1,0 +1,12 @@
+{
+  "ticker": "KCHOL.IS",
+  "analysis_date": "2026-12-09",
+  "tokens_in": 178184,
+  "tokens_out": 36083,
+  "llm_calls": 16,
+  "tool_calls": 28,
+  "seconds": 418.0,
+  "quick_think_llm": "claude-sonnet-5",
+  "deep_think_llm": "claude-sonnet-5",
+  "stopped_early": false
+}

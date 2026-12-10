@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Yeni analiz{% endblock %}
+{% block body %}
+<h1>Yeni analiz</h1>
+{% if active %}
+<section class="card warn-box">
+  <strong>Devam eden koşu var:</strong>
+  {% for j in active %}<a href="/calisma/{{ j.id }}">{{ j.ticker }} ({{ 'çalışıyor' if j.status == 'calisiyor' else 'sırada' }})</a>{{ ', ' if not loop.last }}{% endfor %}
+  — yeni koşu sıraya girer.
+</section>
+{% endif %}
+{% if not list_ready %}
+<section class="card muted-box">Hisse listesi henüz inmedi (ilk açılışta arka planda indirilir). Bu sırada kodu elle yazarak analiz başlatabilirsiniz. Durum için <a href="/sistem">Sistem</a> sayfasına bakın.</section>
+{% endif %}
+<section class="card">
+  <div class="searchbar">
+    <input id="q" type="search" placeholder="Kod ya da şirket adı yazın (örn. KCHOL, koç, apple)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" autofocus>
+    <div class="seg" role="group" aria-label="Piyasa">
+      <button type="button" data-market="all" class="on">Tümü</button>
+      <button type="button" data-market="bist">BIST</button>
+      <button type="button" data-market="us">ABD</button>
+    </div>
+  </div>
+  <ul id="results" class="results" role="listbox" hidden></ul>
+  {% if favorites or recent %}
+  <div class="shortcuts">
+    {% if favorites %}<div><span class="muted">Sık kullanılanlar</span>
+      {% for s in favorites %}<button type="button" class="chip" data-pick="{{ s.code }}|{{ s.market }}|{{ s.name }}">{{ s.code }}</button>{% endfor %}</div>{% endif %}
+    {% if recent %}<div><span class="muted">Son analiz edilenler</span>
+      {% for s in recent %}<button type="button" class="chip" data-pick="{{ s.code }}|{{ s.market }}|{{ s.name }}">{{ s.code }}</button>{% endfor %}</div>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="card" id="picked" hidden>
+  <div class="picked-head">
+    <div><h2 id="p-name"></h2><p class="muted"><span id="p-code"></span> <span class="badge" id="p-market"></span> <span id="p-sector"></span></p></div>
+    <button type="button" id="fav" class="link" title="Sık kullanılanlara ekle">☆ Sık kullanılan</button>
+  </div>
+  <p id="p-last" class="muted"></p>
+  <p id="p-cache" class="muted"></p>
+
+  <form id="opts" autocomplete="off">
+    <fieldset><legend>Analistler</legend>
+      {% for key, label in analysts.items() %}
+      <label class="check"><input type="checkbox" name="analyst" value="{{ key }}" {{ 'checked' if key in default_analysts }}> {{ label }}</label>
+      {% endfor %}
+      <p id="social-note" class="msg warn" hidden>BIST için duyarlılık verisi yok (StockTwits/Reddit boş rapor üretir); önerilmez.</p>
+    </fieldset>
+    <div class="grid2">
+      <label>Tarih <input type="date" id="date" value="{{ today }}" max="{{ today }}"></label>
+      <label>Model
+        <select id="model">{% for key, label in models.items() %}<option value="{{ key }}" {{ 'selected' if key == default_model }}>{{ label }}{{ ' (Sonnet / Sonnet)' if key == 'standard' else ' (hızlı katman Haiku)' }}</option>{% endfor %}</select>
+      </label>
+      <label>Düşünme düzeyi
+        <select id="effort">
+          <option value="">Ortamdan gelen: {{ env_effort or 'ayarlı değil' }}</option>
+          <option value="low">Düşük</option><option value="medium">Orta</option><option value="high">Yüksek</option>
+        </select>
+      </label>
+    </div>
+    <p id="date-note" class="msg warn" hidden>Geçmiş tarihli koşuda bilanço saklanır (günümüzden sonraki tablolar kullanılmaz); sonuçlar bugünkü koşudan farklı olabilir.</p>
+    <label class="check"><input type="checkbox" id="refresh"> Veriyi yenile (önbelleği yok say)</label>
+    <label class="check"><input type="checkbox" id="no_borsa"> Borsa MCP'siz çalıştır (Yahoo zinciri)</label>
+
+    <div class="actions">
+      <button type="button" id="start" class="primary">Başlat</button>
+      <span class="muted">Günlük sınır: {{ daily_limit }} koşu · aynı anda tek koşu</span>
+    </div>
+    <div id="confirm" class="card inner" hidden>
+      <p id="preflight" class="msg" hidden></p>
+      <p id="estimate"></p>
+      <button type="button" id="go" class="primary">Onayla ve başlat</button>
+      <button type="button" id="cancel" class="link">Vazgeç</button>
+    </div>
+    <p id="start-msg" class="msg" hidden></p>
+  </form>
+</section>
+<script type="application/json" id="estimate-data">{{ estimate | tojson }}</script>
+{% endblock %}

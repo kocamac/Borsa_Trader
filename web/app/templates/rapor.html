@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}{{ r.ticker }} raporu{% endblock %}
+{% block body %}
+<div id="report" data-dir="{{ r.dir }}" data-code="{{ r.ticker[:-3] if r.market == 'bist' else r.ticker }}" data-market="{{ r.market }}">
+<h1><a href="/hisse/{{ r.ticker }}" class="plain">{{ r.ticker }}</a> <span class="badge">{{ r.market_label }}</span> <span class="muted">· {{ r.analysis_date | date }}</span></h1>
+<section class="strip">
+  <div><span class="k">Karar</span><span class="v"><span class="badge g-{{ r.group or 'yok' }}">{{ r.rating | rating }}</span></span></div>
+  {% if sc %}
+  <div><span class="k">Skor kartı (sürüm {{ sc.version }})</span><span class="v score">{{ sc.total }}{% if sc.uncertainty %} <span class="muted">±{{ sc.uncertainty }}</span>{% endif %}<span class="muted"> / 100</span></span></div>
+  <div><span class="k">Bant</span><span class="v">{% if sc.band_shown %}<span class="badge b-{{ sc.band_shown | replace(' ', '-') }}">{{ sc.band_shown }}</span>{% else %}<span class="badge err">Veri yetersiz</span>{% endif %}</span></div>
+  <div><span class="k">Veri güveni</span><span class="v"><span class="badge c-{{ sc.confidence }}">{{ sc.confidence }}</span></span></div>
+  <div><span class="k">Boyut uyumu</span><span class="v small">{{ sc.agreement.label }}</span></div>
+  {% else %}
+  <div><span class="k">Skor kartı</span><span class="v muted">puan yok</span></div>
+  {% endif %}
+  <div><span class="k">Hedef fiyat</span><span class="v">{{ r.target | num if r.target is not none else 'raporda verilmedi' }}</span></div>
+  <div><span class="k">Stop</span><span class="v">{{ r.stop | num if r.stop is not none else 'verilmedi' }}</span></div>
+  <div><span class="k">Süre</span><span class="v">{{ r.seconds | dur }}</span></div>
+  <div><span class="k">Token</span><span class="v">{{ r.tokens_in | int }} / {{ r.tokens_out | int }}</span></div>
+  <div><span class="k">Model</span><span class="v">{{ r.models or '–' }}</span></div>
+  <div><span class="k">Oluşturuldu</span><span class="v">{{ r.created_at | dt }}</span></div>
+</section>
+
+<section class="card {{ 'warn-box' if r.checks else '' }}" id="checks">
+  <h2>Kontrol edilecekler</h2>
+  {% if r.checks %}<ul>{% for c in r.checks %}<li>{{ c }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">Otomatik kontrollerde işaretlenen madde yok.</p>{% endif %}
+</section>
+
+{% if sc %}
+<section class="card" id="scorecard">
+  <h2>Skor kartı <span class="muted small">sürüm {{ sc.version }} · profil: {{ sc.profile }}</span></h2>
+  <p class="big">
+    <strong>{{ sc.total }}{% if sc.uncertainty %} ±{{ sc.uncertainty }}{% endif %} / 100</strong>
+    · Bant: {% if sc.band_shown %}<span class="badge b-{{ sc.band_shown | replace(' ', '-') }}">{{ sc.band_shown }}</span>{% else %}<span class="badge err">Veri yetersiz</span>{% endif %}
+    · Veri güveni: <span class="badge c-{{ sc.confidence }}">{{ sc.confidence }}</span>
+    · {{ sc.agreement.label }}
+  </p>
+  {% if not sc.band_shown %}<p class="msg err">Veri yetersiz: bu puana dayanarak değerlendirme yapma. (Puan {{ sc.total }}, hesaplanan bant {{ sc.band }}.)</p>{% endif %}
+  {% if sc.confidence_reasons %}<p><strong>Veri güvenini sınırlayanlar:</strong></p><ul>{% for x in sc.confidence_reasons %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+  {% if sc.conflict_note %}<p class="msg warn">{{ sc.conflict_note }}</p>{% endif %}
+  {% if sc.agreement.bull_strength is not none %}<p class="muted">Boğa tezi gücü {{ sc.agreement.bull_strength }}/5 · ayı tezi gücü {{ sc.agreement.bear_strength }}/5 · boyut puanları arası fark {{ sc.agreement.spread }}</p>{% endif %}
+  <div class="scroll"><table class="tbl sc-table">
+    <thead><tr><th>Boyut</th><th>Puan</th><th>Ağırlık</th><th>Katkı</th><th>Gerekçe ve dayanaklar</th></tr></thead><tbody>
+    {% for d in sc.dimensions %}
+    <tr>
+      <td>{{ d.title }}</td>
+      {% if d.score is none %}<td colspan="3" class="muted">değerlendirilemedi</td>
+      {% else %}
+      <td class="num"><span class="sbar" role="img" aria-label="{{ '%+d' % d.score }} / 2"><i class="{{ 'pos' if d.score > 0 else 'neg' }}" style="width: {{ bar(d.score) }}%"></i></span> <strong>{{ '%+d' % d.score }}</strong> <span class="muted small">{{ {2:'çok olumlu',1:'olumlu',0:'nötr',-1:'olumsuz',-2:'çok olumsuz'}[d.score] }}</span></td>
+      <td class="num">{{ d.weight }}{% if d.effective_weight != d.weight %}→{{ d.effective_weight }}{% endif %}</td>
+      <td class="num">{{ '%+.1f' % d.contribution }}</td>
+      {% endif %}
+      <td>{{ d.rationale }}{% if d.note %} <em class="muted">{{ d.note }}</em>{% endif %}
+        {% if d.evidence %}<ul class="ev">{% for e in d.evidence %}<li>{{ e.text }} <span class="muted small">({{ e.source }})</span>{% if e.verified == false %} <span class="badge err">doğrulanamadı</span>{% endif %}</li>{% endfor %}</ul>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% set titles = {} %}{% for d in sc.dimensions %}{% if titles.update({d.key: d}) %}{% endif %}{% endfor %}
+  {% if sc.top_up %}<p><strong>Puanı en çok yukarı çeken etkenler:</strong> {% for k in sc.top_up %}{{ titles[k].title }} ({{ '%+.1f' % titles[k].contribution }}){{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
+  {% if sc.top_down %}<p><strong>Puanı en çok aşağı çeken etkenler:</strong> {% for k in sc.top_down %}{{ titles[k].title }} ({{ '%+.1f' % titles[k].contribution }}){{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
+  {% if sc.watch %}<p><strong>Puanı değiştirebilecek gelişmeler:</strong></p><ul>{% for w in sc.watch %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+  <p class="muted small">{{ sc.disclaimer }} Skor kartı sürümü {{ sc.version }}; farklı sürümlerin puanları karşılaştırılmaz.</p>
+</section>
+{% else %}
+<section class="card muted-box" id="scorecard"><strong>Puan yok.</strong> Bu koşuda skor kartı üretilmemiş (eski koşu, kapatılmış ya da puanlama başarısız).</section>
+{% endif %}
+
+<section class="card" id="trackbox">
+  <h2>Karar takibi</h2>
+  {% if verdict.state == 'sayilir' %}<p><span class="badge ok">Takipte sayılıyor</span>{% if verdict.reason %} <span class="muted">{{ verdict.reason }}</span>{% endif %}</p>
+  {% elif verdict.state == 'yerine' %}<p><span class="badge dim">Sayılmıyor</span> <span class="muted">{{ verdict.reason }}</span></p>
+  {% else %}<p><span class="badge warn">Hesap dışı</span> <span class="muted">{{ verdict.reason }}</span></p>{% endif %}
+  {% if verdict.state != 'yerine' %}<div class="actions wrap">
+    {% if verdict.state == 'sayilir' %}<button type="button" class="track-btn" data-dir="{{ r.dir }}" data-mode="exclude">Takipten çıkar</button>{% endif %}
+    {% if verdict.state == 'disarida' and verdict.can_include %}<button type="button" class="track-btn" data-dir="{{ r.dir }}" data-mode="include">Yine de dahil et</button>{% endif %}
+    {% if verdict.get('manual') %}<button type="button" class="track-btn" data-dir="{{ r.dir }}" data-mode="auto">Geri al (otomatik kurala dön)</button>{% endif %}
+  </div>{% endif %}
+</section>
+
+<section class="card" id="coverage">
+  <h2>Veri kapsamı</h2>
+  {% if r.coverage %}
+  <div class="scroll"><table class="tbl"><thead><tr><th>Veri kalemi</th><th>Kaynak</th><th>Durum</th></tr></thead><tbody>
+  {% for c in r.coverage %}
+    <tr class="{{ 'row-miss' if c.status.startswith(('yok','ulaşılamadı')) else ('row-warn' if 'yedek' in c.status or 'kısmen' in c.status else '') }}">
+      <td>{{ c.item }}</td><td>{{ c.source }}</td><td>{{ c.status }}</td></tr>
+  {% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">Bu raporda veri kapsamı tablosu yok (eski sürümle üretilmiş olabilir).</p>{% endif %}
+</section>
+
+<section class="card">
+  <div class="actions wrap">
+    <span class="muted">Bölüme git:</span>
+    <button type="button" class="chip" data-jump="top">Başa</button>
+    <button type="button" class="chip" data-jump="s1">Analistler</button>
+    <button type="button" class="chip" data-jump="s2">Araştırma</button>
+    <button type="button" class="chip" data-jump="s3">Trader</button>
+    <button type="button" class="chip" data-jump="s4">Risk</button>
+    <button type="button" class="chip" data-jump="s5">Portföy</button>
+  </div>
+  {% if r.has_html %}
+  <iframe id="body" class="reportframe" sandbox src="/rapor/{{ r.dir }}/govde" title="Rapor gövdesi"></iframe>
+  {% else %}<p class="msg warn">Bu rapor için HTML dosyası yok; <a href="/rapor/{{ r.dir }}/md">Markdown sürümünü</a> açın.</p>{% endif %}
+  <p class="muted">Yazdırmak / PDF almak için <a href="/rapor/{{ r.dir }}/govde" target="_blank" rel="noopener">raporu ayrı sayfada açın</a> ve tarayıcının yazdır komutunu kullanın.</p>
+</section>
+
+<section class="actions wrap">
+  <button type="button" id="reanalyse" class="primary">Aynı hisseyi yeniden analiz et</button>
+  {% if prev %}<a class="button" href="/karsilastir?a={{ prev }}&b={{ r.dir }}">Önceki raporla karşılaştır</a>{% endif %}
+  <a class="button" href="/arsiv?ticker={{ r.ticker }}">Bu hissenin tüm koşuları</a>
+  <a class="button" href="/rapor/{{ r.dir }}/md">Markdown</a>
+  <button type="button" id="hide" class="link">{{ 'Gizlemeyi kaldır' if r.hidden else 'Arşivde gizle' }}</button>
+</section>
+<p id="rmsg" class="msg" hidden></p>
+</div>
+{% endblock %}

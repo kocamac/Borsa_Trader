@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sistem{% endblock %}
+{% block body %}
+<h1>Sistem</h1>
+<section class="card">
+  <h2>Durum</h2>
+  <dl class="kv">
+    <dt>Borsa MCP</dt><dd><span class="badge {{ 'ok' if health.ok else 'err' }}">{{ 'sağlıklı' if health.ok else 'ulaşılamıyor' }}</span> <span class="muted">{{ health.detail }}</span></dd>
+    <dt>Disk önbelleği</dt><dd>{{ (cache_size / 1024) | num(0) }} KB</dd>
+    <dt>Skor kartı sürümü</dt><dd>{{ versions.scorecard if versions.scorecard is not none else 'bilinmiyor' }}</dd>
+    <dt>Borsa MCP yaması</dt><dd>{{ versions.borsa_patch }} <span class="muted">(yerel commit {{ versions.borsa_commit }})</span></dd>
+    <dt>Koşucu</dt><dd>{{ 'SAHTE koşucu (test)' if fake else 'gerçek (tradingagents)' }}</dd>
+    {% for name, on in keys.items() %}<dt>{{ name }}</dt><dd><span class="badge {{ 'ok' if on else 'dim' }}">{{ 'var' if on else 'yok' }}</span></dd>{% endfor %}
+  </dl>
+  <p class="muted">API anahtarları burada gösterilmez ve düzenlenmez; yalnız tanımlı olup olmadığı yazılır.</p>
+  <form id="cache-form" class="inline">
+    <label>Bu hissenin önbelleğini temizle <input id="cache-code" placeholder="KCHOL" maxlength="15"></label>
+    <button type="submit">Temizle</button> <span id="cache-msg" class="msg" hidden></span>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Hisse listesi</h2>
+  <dl class="kv">
+    <dt>BIST</dt><dd>{{ counts.bist | int }} hisse</dd>
+    <dt>ABD</dt><dd>{{ counts.us | int }} hisse</dd>
+  </dl>
+  {% for m, label in (('bist','BIST'),('us','ABD')) %}
+    {% set u = updates[m] %}
+    <p>{{ label }}: {% if u.ok %}son başarılı güncelleme {{ u.ok.finished_at | dt }} · {{ u.ok.count | int }} kayıt · <span class="muted">{{ u.ok.source }}</span>{% else %}<span class="muted">henüz başarılı güncelleme yok</span>{% endif %}</p>
+    {% if u.last and not u.last.ok %}<p class="msg err">{{ label }} son güncelleme başarısız ({{ u.last.finished_at | dt }}): {{ u.last.error }} — eski liste kullanılıyor.</p>{% endif %}
+  {% endfor %}
+  <p class="muted">Liste servis açılışında (yoksa ya da 30 günden eskiyse) ve her ayın 1'inde 03:00'te güncellenir. Listeden kalkan hisse silinmez, pasif olur.</p>
+  <button type="button" id="update-list" class="primary" {{ 'disabled' if not manual_ok }}>Şimdi güncelle</button>
+  {% if not manual_ok %}<span class="muted">Elle güncelleme saatte en çok 1 kez; {{ (manual_wait // 60) + 1 }} dk sonra.</span>{% endif %}
+  <span id="list-msg" class="msg" hidden></span>
+</section>
+
+<section class="card">
+  <h2>Ayarlar</h2>
+  <form id="settings-form">
+    <label>Günlük koşu sınırı <input type="number" id="daily_limit" min="1" max="200" value="{{ daily_limit }}"></label>
+    <fieldset><legend>Varsayılan analistler</legend>
+      {% for key, label in analysts.items() %}<label class="check"><input type="checkbox" name="d_analyst" value="{{ key }}" {{ 'checked' if key in default_analysts }}> {{ label }}</label>{% endfor %}
+    </fieldset>
+    <label>Varsayılan model <select id="default_model">{% for key, label in models.items() %}<option value="{{ key }}" {{ 'selected' if key == default_model }}>{{ label }}</option>{% endfor %}</select></label>
+    <button type="submit" class="primary">Kaydet</button> <span id="settings-msg" class="msg" hidden></span>
+  </form>
+</section>
+{% endblock %}
