@@ -69,7 +69,7 @@ docker compose up -d --build
 ## Bilinen kısıtlar
 
 - Sentiment (StockTwits/Reddit) BIST için boş rapor üretir; yalnız `-Tam` / `--tam` ile eklenir.
-- Mali tablolar İş Yatırım'dan gelir. Kaynak hata verirse ya da yavaş kalırsa (sunucuda süre bütçesi var) bilanço ve gelir
+- Mali tablolar İş Yatırım'dan gelir. Kaynak hata verirse ya da ilk tabloyu 75 sn içinde vermezse (sağlıklı ama yavaş çekim kesilmez; zincirin toplam bütçesi 200 sn, istemci 240 sn bekler) bilanço ve gelir
   tablosu **Mynet Finans**'tan (ikinci kaynak), Mynet de olmazsa Yahoo'dan gelir; nakit akışının Mynet'te karşılığı yoktur,
   doğrudan Yahoo'ya düşer. Rapor "Veri kapsamı" tablosunda ve "Kontrol edilecekler" kutusunda her tablonun kaynağını yazar;
   ikinci kaynaktan ya da Yahoo'dan gelen tablo skor kartında veri güvenini en çok "Orta"ya indirir. Bu tablolar 7 gün değil

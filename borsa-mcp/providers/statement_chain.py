@@ -6,10 +6,14 @@
 A step is skipped to the next one when it errors, returns nothing, or runs out of its time budget. The budget
 exists because the client gives up on the whole call after 180 s: borsapy used to be able to hold the call
 until then, and the Yahoo fallback never got its turn. The three statements of one symbol share one
-``StatementBudget``; the primary source gets ``BORSA_STATEMENT_PRIMARY_BUDGET_S`` (default 90 s) in total, Mynet
-``BORSA_STATEMENT_MYNET_BUDGET_S`` (45 s) in total and the whole chain ``BORSA_STATEMENT_TOTAL_BUDGET_S``
-(150 s). A borsapy fetch that overruns cannot be killed (it runs on a worker thread); its answer is dropped
-and the loop stays free.
+``StatementBudget``. Whether the primary source is "stuck" is decided on its FIRST statement only: that one gets
+``BORSA_STATEMENT_FIRST_TABLE_S`` (default 75 s); if it does not answer in that time the primary is dropped for the
+rest of the symbol. A primary that did answer is allowed to take its time on the other statements, as long as
+``BORSA_STATEMENT_FALLBACK_RESERVE_S`` (40 s) of the whole-chain budget ``BORSA_STATEMENT_TOTAL_BUDGET_S`` (200 s)
+stays free for Mynet and Yahoo; ``BORSA_STATEMENT_PRIMARY_BUDGET_S`` (default = the total) caps the primary overall.
+Mynet gets ``BORSA_STATEMENT_MYNET_BUDGET_S`` (45 s) in total. The client waits 240 s for the whole call, so the
+chain (200 s, plus at most a short Yahoo tail) always answers before it gives up. A borsapy fetch that overruns
+cannot be killed (it runs on a worker thread); its answer is dropped and the loop stays free.
 
 Every answer carries ``kaynak`` (``borsapy`` / ``mynet`` / ``yfinance``) and, where something was left out,
 ``uyarilar``. ``BORSA_TEST_PRIMARY_DOWN=1`` makes the primary step fail at once (tests of the fallbacks
@@ -31,6 +35,8 @@ logger = logging.getLogger(__name__)
 
 KINDS = {"balance": "get_bilanco", "income": "get_kar_zarar", "cashflow": "get_nakit_akisi"}
 MYNET_KINDS = ("balance", "income")
+MIN_MYNET_S = 3.0      # Mynet is not started with less than this left of its own budget...
+MIN_TOTAL_S = 5.0      # ...or of the whole chain's
 
 
 def _env_float(name: str, default: float) -> float:
@@ -41,7 +47,15 @@ def _env_float(name: str, default: float) -> float:
 
 
 def primary_budget_s() -> float:
-    return _env_float("BORSA_STATEMENT_PRIMARY_BUDGET_S", 90.0)
+    return _env_float("BORSA_STATEMENT_PRIMARY_BUDGET_S", total_budget_s())
+
+
+def first_table_s() -> float:
+    return _env_float("BORSA_STATEMENT_FIRST_TABLE_S", 75.0)
+
+
+def reserve_s() -> float:
+    return _env_float("BORSA_STATEMENT_FALLBACK_RESERVE_S", 40.0)
 
 
 def mynet_budget_s() -> float:
@@ -49,7 +63,7 @@ def mynet_budget_s() -> float:
 
 
 def total_budget_s() -> float:
-    return _env_float("BORSA_STATEMENT_TOTAL_BUDGET_S", 150.0)
+    return _env_float("BORSA_STATEMENT_TOTAL_BUDGET_S", 200.0)
 
 
 def mynet_delay_s() -> float:
@@ -73,6 +87,14 @@ class StatementBudget:
         self.total_deadline = now + (total_budget_s() if total_s is None else total_s)
         self.mynet_left_s = mynet_budget_s() if mynet_s is None else mynet_s
         self.balance_table: Optional[list] = None
+        self.primary_answered = False      # has the primary source delivered a statement for this symbol yet
+
+    def primary_allowance(self) -> float:
+        """Seconds the next primary fetch may take. The first one is bounded by the "stuck" limit; later ones (the
+        primary has proven alive) by what the whole chain can spare once the fallback reserve is kept back."""
+        if not self.primary_answered:
+            return min(first_table_s(), self.primary_left())
+        return max(0.0, min(self.primary_left(), self.total_left() - reserve_s()))
 
     def primary_left(self) -> float:
         return max(0.0, min(self.primary_deadline, self.total_deadline) - time.monotonic())
@@ -112,17 +134,18 @@ async def fetch_statement(client, kind: str, ticker: str, period_type: str, last
     result: Dict[str, Any]
     if primary_forced_down():
         result = {"error": "primary source switched off for testing (BORSA_TEST_PRIMARY_DOWN)"}
-    elif budget.primary_left() <= 0:
+    elif budget.primary_allowance() <= 0:
         result = {"error": "primary source time budget already used up"}
     else:
         try:
-            result = await asyncio.wait_for(primary(ticker, period_type, last_n), timeout=budget.primary_left())
+            result = await asyncio.wait_for(primary(ticker, period_type, last_n), timeout=budget.primary_allowance())
         except asyncio.TimeoutError:
             logger.warning("borsapy %s for %s did not answer within its time budget; trying the next source", kind, ticker)
             result = {"error": "primary source timed out"}
             budget.primary_deadline = 0.0   # the other statements of this symbol skip it too
     if _usable(result):
         result = dict(result, kaynak="borsapy")
+        budget.primary_answered = True
         if kind == "balance":
             budget.balance_table = result["tablo"]
         return result
@@ -130,7 +153,7 @@ async def fetch_statement(client, kind: str, ticker: str, period_type: str, last
     logger.warning("borsapy %s failed for %s (%s)", kind, ticker, notes[-1])
 
     # 2. Mynet (balance sheet and income statement only)
-    if kind in MYNET_KINDS and mynet_enabled() and budget.mynet_left_s > 3 and budget.total_left() > 5:
+    if kind in MYNET_KINDS and mynet_enabled() and budget.mynet_left_s > MIN_MYNET_S and budget.total_left() > MIN_TOTAL_S:
         reference = stmts.reference_net_income(budget.balance_table) if kind == "income" else None
         started = time.monotonic()
         try:

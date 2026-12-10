@@ -305,7 +305,7 @@ def test_disabled_switch_stops_the_real_transport_before_any_session(monkeypatch
 
 
 @pytest.mark.unit
-def test_statement_allowance_is_180_seconds(mcp, monkeypatch):
+def test_statement_allowance_is_240_seconds(mcp, monkeypatch):
     seen = {}
 
     def fake(calls, timeout=None):
@@ -314,7 +314,7 @@ def test_statement_allowance_is_180_seconds(mcp, monkeypatch):
 
     monkeypatch.setattr(bm, "call_tools", fake)
     bm.get_balance_sheet("KCHOL.IS", "quarterly", None)
-    assert seen["timeout"] == 180.0 == bm.STATEMENT_TIMEOUT_SECONDS
+    assert seen["timeout"] == 240.0 == bm.STATEMENT_TIMEOUT_SECONDS
 
 
 # ------------------------------------------- session errors (ExceptionGroup)

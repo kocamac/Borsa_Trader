@@ -15,7 +15,10 @@ services:
       - PORT=8000
       - LOG_LEVEL=info
       - EVDS_API_KEY=${EVDS_API_KEY:-}
-      # Mali tablo zinciri (hepsi isteğe bağlı; boş = varsayılan): birincil kaynak / Mynet / toplam süre bütçeleri (sn).
+      # Mali tablo zinciri (hepsi isteğe bağlı; boş = varsayılan), saniye: ilk tablo sınırı 75, yedeklere ayrılan pay 40,
+      # birincil üst sınır (varsayılan = toplam), Mynet 45, tüm zincir 200 (istemci 240 sn bekler).
+      - BORSA_STATEMENT_FIRST_TABLE_S=${BORSA_STATEMENT_FIRST_TABLE_S:-}
+      - BORSA_STATEMENT_FALLBACK_RESERVE_S=${BORSA_STATEMENT_FALLBACK_RESERVE_S:-}
       - BORSA_STATEMENT_PRIMARY_BUDGET_S=${BORSA_STATEMENT_PRIMARY_BUDGET_S:-}
       - BORSA_STATEMENT_MYNET_BUDGET_S=${BORSA_STATEMENT_MYNET_BUDGET_S:-}
       - BORSA_STATEMENT_TOTAL_BUDGET_S=${BORSA_STATEMENT_TOTAL_BUDGET_S:-}

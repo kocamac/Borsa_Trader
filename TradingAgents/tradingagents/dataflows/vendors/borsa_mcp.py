@@ -59,9 +59,9 @@ RATIOS_TIMEOUT_SECONDS = 120.0   # the ratio call alone: cold valuation set took
 SOURCE = "Borsa MCP"
 CURRENCY = "TRY"
 # Statements are scraped on demand (Is Yatirim answers in ~100-150 s, or not at all when it throttles us),
-# so they get a longer allowance; one call serves all three statements. 180 s: beyond that the source
-# is not going to answer and the run is better served by the fallback.
-STATEMENT_TIMEOUT_SECONDS = 180.0
+# so they get a longer allowance; one call serves all three statements. 240 s: the server's own chain budget is
+# 200 s (statement_chain.py), so it always answers, from a fallback if need be, before the client gives up.
+STATEMENT_TIMEOUT_SECONDS = 240.0
 STATEMENT_CACHE_SECONDS = 600.0
 NEWS_FETCH_LIMIT = 30
 NEWS_RETRY_DELAY = 2.0

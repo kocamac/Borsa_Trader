@@ -44,7 +44,8 @@ def _client(primary, mynet=None, yahoo=None):
 @pytest.fixture(autouse=True)
 def _env(monkeypatch):
     for name in ("BORSA_TEST_PRIMARY_DOWN", "BORSA_MYNET_STATEMENTS", "BORSA_STATEMENT_PRIMARY_BUDGET_S",
-                 "BORSA_STATEMENT_MYNET_BUDGET_S", "BORSA_STATEMENT_TOTAL_BUDGET_S"):
+                 "BORSA_STATEMENT_MYNET_BUDGET_S", "BORSA_STATEMENT_TOTAL_BUDGET_S", "BORSA_STATEMENT_FIRST_TABLE_S",
+                 "BORSA_STATEMENT_FALLBACK_RESERVE_S"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -107,6 +108,81 @@ async def test_a_slow_primary_is_cut_off_once_and_the_rest_of_the_chain_still_fi
     assert time.monotonic() - started < 3
     assert {k: v["kaynak"] for k, v in out.items()} == {"balance": "mynet", "income": "mynet", "cashflow": "yfinance"}
     assert primary.calls == ["balance"]            # the budget was spent on the first statement; the others skipped borsapy
+
+
+# Time scaled 1:100 for the budget tests: first table 0.75 s (75 s), reserve 0.4 s, whole chain 2.0 s (200 s),
+# client limit 2.4 s (240 s). The "slow tables" sleep for real, so the scenarios run in ~1.5 s.
+@pytest.fixture
+def scaled(monkeypatch):
+    monkeypatch.setenv("BORSA_STATEMENT_FIRST_TABLE_S", "0.75")
+    monkeypatch.setenv("BORSA_STATEMENT_FALLBACK_RESERVE_S", "0.4")
+    monkeypatch.setenv("BORSA_STATEMENT_TOTAL_BUDGET_S", "2.0")
+    monkeypatch.setattr(chain, "MIN_MYNET_S", 0.03)
+    monkeypatch.setattr(chain, "MIN_TOTAL_S", 0.05)
+    monkeypatch.setenv("BORSA_STATEMENT_MYNET_BUDGET_S", "0.45")
+    return 2.4
+
+
+def _after(seconds, value):
+    async def call(*a, **k):
+        await asyncio.sleep(seconds)
+        return value
+    return call
+
+
+async def test_a_slow_but_working_primary_delivers_all_three_tables(scaled):
+    # 50 s + 50 s + 40 s in real life: the old 90 s budget cut the third one off
+    primary = Fake(balance=_after(0.5, OK), income=_after(0.5, INCOME), cashflow=_after(0.4, OK))
+    mynet, yahoo = Fake(), Fake()
+    started = time.monotonic()
+    out = await _run(_client(primary, mynet, yahoo))
+    assert {k: v["kaynak"] for k, v in out.items()} == {"balance": "borsapy", "income": "borsapy", "cashflow": "borsapy"}
+    assert mynet.calls == [] and yahoo.calls == [] and time.monotonic() - started < scaled
+
+
+async def test_a_stuck_first_table_moves_everything_to_the_fallbacks_inside_the_client_limit(scaled):
+    hang = _after(30, OK)
+    primary = Fake(balance=hang, income=hang, cashflow=hang)
+    mynet = Fake(get_statement_table=lambda *a, **k: asyncio.sleep(0, {"tablo": OK["tablo"], "kaynak": "mynet"}))
+    started = time.monotonic()
+    out = await _run(_client(primary, mynet, Fake(cashflow=OK)))
+    took = time.monotonic() - started
+    assert {k: v["kaynak"] for k, v in out.items()} == {"balance": "mynet", "income": "mynet", "cashflow": "yfinance"}
+    assert primary.calls == ["balance"] and 0.7 < took < scaled
+
+
+async def test_primary_alive_on_the_first_table_then_stuck_on_the_second(scaled):
+    primary = Fake(balance=_after(0.3, OK), income=_after(30, INCOME), cashflow=_after(30, OK))
+    mynet = Fake(get_statement_table=lambda *a, **k: asyncio.sleep(0, {"tablo": INCOME["tablo"], "kaynak": "mynet"}))
+    started = time.monotonic()
+    out = await _run(_client(primary, mynet, Fake(cashflow=OK)))
+    took = time.monotonic() - started
+    assert {k: v["kaynak"] for k, v in out.items()} == {"balance": "borsapy", "income": "mynet", "cashflow": "yfinance"}
+    assert primary.calls == ["balance", "income"]          # the second timeout dropped the primary for the third
+    assert took < scaled
+
+
+async def test_the_fallback_reserve_is_kept_back_from_a_slow_primary(scaled):
+    # first table answers late (0.7 s), the second would need the rest of the chain: it is cut at total - reserve
+    primary = Fake(balance=_after(0.7, OK), income=_after(30, INCOME), cashflow=_after(30, OK))
+    started = time.monotonic()
+    out = await _run(_client(primary, Fake(get_statement_table={"error": "x"}), Fake(cashflow=OK, income=INCOME)))
+    assert out["balance"]["kaynak"] == "borsapy" and out["income"]["kaynak"] == "yfinance"
+    assert time.monotonic() - started < 0.7 + (2.0 - 0.7 - 0.4) + 0.4
+
+
+async def test_the_old_primary_budget_variable_still_caps_the_primary(monkeypatch, scaled):
+    monkeypatch.setenv("BORSA_STATEMENT_PRIMARY_BUDGET_S", "0.3")
+    primary = Fake(balance=_after(30, OK), income=_after(30, INCOME), cashflow=_after(30, OK))
+    started = time.monotonic()
+    await _run(_client(primary, Fake(get_statement_table={"error": "x"}), Fake(balance=OK, income=INCOME, cashflow=OK)))
+    assert time.monotonic() - started < 1.0
+
+
+async def test_defaults_leave_the_chain_well_inside_the_client_limit():
+    assert chain.total_budget_s() == 200.0 and chain.first_table_s() == 75.0 and chain.reserve_s() == 40.0
+    assert chain.primary_budget_s() == chain.total_budget_s()
+    assert chain.total_budget_s() + 10 < 240.0          # client STATEMENT_TIMEOUT_SECONDS, with room for Yahoo's tail
 
 
 async def test_test_switch_takes_the_primary_down_without_asking_it(monkeypatch):
