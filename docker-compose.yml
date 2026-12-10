@@ -18,7 +18,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
-      # Statement scrapes run on worker threads (borsa-mcp/local-nonblocking.patch), so /health answers
+      # Statement scrapes run on worker threads (borsa-mcp), so /health answers
       # even in the middle of a 150 s scrape; an ordinary short check is enough again.
       test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health', timeout=4).raise_for_status()"]
       interval: 15s
@@ -46,7 +46,7 @@ services:
         condition: service_healthy
 
   web:
-    # Web arayuzu (docs/web/RAPOR_WEB.md). TradingAgents imaji uzerine kurulur; docker soketi YOK.
+    # Web arayuzu. TradingAgents imaji uzerine kurulur; docker soketi YOK.
     build:
       context: .
       dockerfile: docker/web.Dockerfile

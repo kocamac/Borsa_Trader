@@ -1,6 +1,6 @@
 """Hisse listesi: BIST (Borsa MCP, BIST TÜM endeksi bileşenleri) ve ABD (Nasdaq Trader + SEC).
 
-Kaynaklar canlı doğrulandı (docs/web/RAPOR_WEB.md). Güncelleme başarısız olursa eski liste kalır;
+Kaynaklar canlı doğrulandı. Güncelleme başarısız olursa eski liste kalır;
 listeden kalkan hisse silinmez, active=0 olur.
 """
 
