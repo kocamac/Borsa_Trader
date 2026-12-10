@@ -42,6 +42,23 @@ CREATE TABLE IF NOT EXISTS price_cache (
     symbol TEXT NOT NULL, day TEXT NOT NULL, start TEXT NOT NULL, series TEXT NOT NULL, PRIMARY KEY (symbol, day, start)
 );
 CREATE TABLE IF NOT EXISTS favorites (code TEXT NOT NULL, market TEXT NOT NULL, PRIMARY KEY (code, market));
+-- Rapor kaynaklı tablolar: dosyalardan her zaman yeniden kurulabilir (reports.scan, PARSE_VER).
+CREATE TABLE IF NOT EXISTS score_dimensions (
+    dir TEXT NOT NULL, key TEXT NOT NULL, title TEXT, weight REAL, effective_weight REAL, score INTEGER,
+    assessable INTEGER NOT NULL DEFAULT 1, contribution REAL, rationale TEXT, PRIMARY KEY (dir, key)
+);
+CREATE INDEX IF NOT EXISTS score_dimensions_key ON score_dimensions(key);
+CREATE TABLE IF NOT EXISTS score_evidence (
+    dir TEXT NOT NULL, dim_key TEXT NOT NULL, seq INTEGER NOT NULL, text TEXT, source TEXT, verified INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (dir, dim_key, seq)
+);
+CREATE TABLE IF NOT EXISTS report_sections (
+    dir TEXT NOT NULL, section TEXT NOT NULL, title TEXT, body TEXT NOT NULL, chars INTEGER NOT NULL, PRIMARY KEY (dir, section)
+);
+CREATE TABLE IF NOT EXISTS report_metrics (
+    dir TEXT NOT NULL, key TEXT NOT NULL, value REAL NOT NULL, raw TEXT, source TEXT NOT NULL, PRIMARY KEY (dir, key)
+);
+CREATE INDEX IF NOT EXISTS report_metrics_key ON report_metrics(key);
 """
 
 
@@ -62,6 +79,7 @@ class Database:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        self.fts = False
         with self.connect() as c:
             c.executescript(SCHEMA)
             for table, cols in MIGRATIONS.items():
@@ -69,6 +87,17 @@ class Database:
                 for name, decl in cols.items():
                     if name not in have:
                         c.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
+            # Tam metin arama: sqlite derlemesinde FTS5 varsa dizin, yoksa LIKE ile aynı arayüz (dbindex.search).
+            try:
+                c.execute("CREATE VIRTUAL TABLE IF NOT EXISTS sections_fts USING fts5(dir UNINDEXED, section UNINDEXED, body)")
+                self.fts = True
+                if (c.execute("SELECT 1 FROM sections_fts LIMIT 1").fetchone() is None
+                        and c.execute("SELECT 1 FROM report_sections LIMIT 1").fetchone()):
+                    from .textutil import fold
+                    c.executemany("INSERT INTO sections_fts(dir,section,body) VALUES(?,?,?)",
+                                  [(r[0], r[1], fold(r[2])) for r in c.execute("SELECT dir, section, body FROM report_sections").fetchall()])
+            except sqlite3.OperationalError:
+                self.fts = False
 
     @contextmanager
     def connect(self):

@@ -7,6 +7,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import dbindex
 from .db import Database
 
 DIR_RE = re.compile(r"^(?P<ticker>[A-Z0-9.^=\-]{1,15})_(?P<day>\d{8})_(?P<hour>\d{6})$")
@@ -16,7 +17,7 @@ RATING_GROUPS = {
 GROUP_ORDER = ("Al", "Tut", "Sat")
 # Ekranda yazan karar etiketleri: arayüz "al/sat" demez, derece adını yön olarak yazar (iç anahtarlar değişmez).
 GROUP_LABEL = {"Al": "Artır", "Tut": "Tut", "Sat": "Azalt"}
-PARSE_VER = 2
+PARSE_VER = 3
 BAND_ORDER = ("Belirgin olumlu", "Olumlu", "Nötr", "Olumsuz", "Belirgin olumsuz", "Veri yetersiz")
 CORE_STATEMENTS = ("Fiyat verisi (OHLCV)", "Bilanço", "Gelir tablosu")
 
@@ -188,10 +189,19 @@ def scan(db: Database, reports_dir: Path) -> int:
         cols = list(meta)       # track_mode (elle işaret) burada yok: yeniden okumada korunur
         sql = (f"INSERT INTO reports({', '.join(cols)}) VALUES({', '.join('?' for _ in cols)}) "
                f"ON CONFLICT(dir) DO UPDATE SET " + ", ".join(f"{c}=excluded.{c}" for c in cols if c != "dir"))
-        db.run(sql, [meta[c] for c in cols])
+        try:
+            usage = json.loads(_read(p / "usage.json") or "{}")
+        except ValueError:
+            usage = {}
+        extra = dbindex.extract(p, meta, load_scorecard(p), json.loads(meta["coverage"]), usage if isinstance(usage, dict) else {})
+        with db.connect() as c:            # rapor satırı ve alt tabloları aynı işlemde
+            c.execute(sql, [meta[c_] for c_ in cols])
+            dbindex.store(c, p.name, extra, db.fts)
         n += 1
     for gone in set(known) - seen:
-        db.run("DELETE FROM reports WHERE dir=?", (gone,))
+        with db.connect() as c:
+            c.execute("DELETE FROM reports WHERE dir=?", (gone,))
+            dbindex.drop(c, gone, db.fts)
     return n
 
 

@@ -11,14 +11,20 @@
   <label>Başlangıç <input type="date" name="bas" value="{{ f.bas }}"></label>
   <label>Bitiş <input type="date" name="bit" value="{{ f.bit }}"></label>
   <label class="check"><input type="checkbox" name="gizli" value="1" {{ 'checked' if f.gizli }}> Gizlenenleri de göster</label>
+  <label>Metin ara <input name="ara" value="{{ f.ara }}" placeholder="rapor metinlerinde" maxlength="80"></label>
   <button type="submit" class="primary">Süz</button>
 </form>
+{% if hits is not none %}
+<section class="card" id="hits"><h2>Metin araması: «{{ f.ara }}»</h2>
+{% if not hits %}<p class="muted">Eşleşme yok.</p>{% else %}<ul class="hitlist">{% for h in hits %}<li><a href="/rapor/{{ h.dir }}">{{ h.ticker }} · {{ h.created_at | dt }}</a> <span class="badge dim">{{ h.title or h.section }}</span><br><span class="small">{{ h.snippet }}</span></li>{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}
 {% if not rows %}
 <section class="card muted-box">Gösterilecek koşu yok. {% if f.ticker or f.market or f.karar or f.bas or f.bit or f.bant or f.guven %}Süzgeçleri gevşetin.{% else %}İlk analizi <a href="/">Yeni analiz</a> sayfasından başlatın; komut satırından (analiz.ps1) yapılan koşular da burada görünür.{% endif %}</section>
 {% else %}
 <div class="scroll"><table class="tbl" id="archive">
 <thead><tr>
- {% macro th(col, label) %}<th><a href="?{{ {'ticker': f.ticker, 'market': f.market, 'karar': f.karar, 'bas': f.bas, 'bit': f.bit, 'gizli': f.gizli, 'bant': f.bant, 'guven': f.guven, 'sirala': col, 'yon': ('artan' if f.sirala == col and f.yon != 'artan' else 'azalan')} | urlencode }}">{{ label }}{{ ' ▲' if f.sirala == col and f.yon == 'artan' }}{{ ' ▼' if f.sirala == col and f.yon != 'artan' }}</a></th>{% endmacro %}
+ {% macro th(col, label) %}<th><a href="?{{ {'ticker': f.ticker, 'market': f.market, 'karar': f.karar, 'bas': f.bas, 'bit': f.bit, 'gizli': f.gizli, 'bant': f.bant, 'guven': f.guven, 'ara': f.ara, 'sirala': col, 'yon': ('artan' if f.sirala == col and f.yon != 'artan' else 'azalan')} | urlencode }}">{{ label }}{{ ' ▲' if f.sirala == col and f.yon == 'artan' }}{{ ' ▼' if f.sirala == col and f.yon != 'artan' }}</a></th>{% endmacro %}
  {{ th('created_at','Tarih') }}{{ th('ticker','Hisse') }}<th>Piyasa</th>{{ th('rating','Karar') }}{{ th('sc_total','Puan') }}{{ th('sc_band','Bant') }}{{ th('sc_conf','Güven') }}{{ th('target','Hedef') }}{{ th('checks_count','Uyarı') }}<th>Veri kapsamı</th><th>Takip</th>{{ th('tokens_in','Token') }}{{ th('seconds','Süre') }}<th></th>
 </tr></thead><tbody>
 {% for r in rows %}

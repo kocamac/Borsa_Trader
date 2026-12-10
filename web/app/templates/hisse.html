@@ -21,4 +21,12 @@
 </tr>
 {% endfor %}
 </tbody></table></div>
+{% if dim_cols %}
+<h2>Boyutların zaman içindeki puanı</h2>
+<div class="scroll"><table class="tbl" id="dimtable">
+<thead><tr><th>Tarih</th><th>Toplam</th>{% for k, t in dim_cols.items() %}<th>{{ t }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in runs %}<tr><td>{{ r.analysis_date | date }} <span class="muted small">{{ r.created_at | dt }}</span></td><td class="num">{{ r.sc_total if r.sc_total is not none else "–" }}</td>
+{% for k in dim_cols %}<td class="num">{% if k in r.dims %}{{ "%+d" % r.dims[k] }}{% else %}<span class="muted">–</span>{% endif %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% endif %}
 {% endblock %}

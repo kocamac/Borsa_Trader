@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Tablo{% endblock %}
+{% block body %}
+<h1>Hisseler arası tablo</h1>
+<p class="muted">Her hissenin gizlenmemiş son koşusu tek satırda. Sıralama ve süzgeç yalnız görünümü düzenler; sıra bir öneri değildir. Sütun başlığına tıklayarak sıralayın.</p>
+<form class="card filters" method="get" action="/tablo">
+  <label>Piyasa <select name="piyasa"><option value="">Tümü</option><option value="bist" {{ 'selected' if f.piyasa == 'bist' }}>BIST</option><option value="us" {{ 'selected' if f.piyasa == 'us' }}>ABD</option></select></label>
+  <input type="hidden" name="sirala" value="{{ f.sirala }}"><input type="hidden" name="yon" value="{{ f.yon }}">
+  <button type="submit" class="primary">Süz</button>
+  <a class="button" href="/api/tablo.csv?{{ {'piyasa': f.piyasa, 'sirala': f.sirala, 'yon': f.yon} | urlencode }}">CSV indir (hisseler)</a>
+  <a class="button" href="/api/rapor-verisi.csv">CSV indir (rapor × boyut)</a>
+</form>
+{% if not rows %}
+<section class="card muted-box">Gösterilecek hisse yok. Önce <a href="/">bir analiz</a> çalıştırın.</section>
+{% else %}
+{% macro th(col, label) %}<th><a href="?{{ {'piyasa': f.piyasa, 'sirala': col, 'yon': ('azalan' if f.sirala == col and f.yon == 'artan' else 'artan')} | urlencode }}">{{ label }}{{ ' ▲' if f.sirala == col and f.yon == 'artan' }}{{ ' ▼' if f.sirala == col and f.yon == 'azalan' }}</a></th>{% endmacro %}
+<div class="scroll"><table class="tbl" id="tablo">
+<thead><tr>{{ th('ticker','Hisse') }}{{ th('analysis_date','Tarih') }}{{ th('rating','Karar') }}{{ th('sc_total','Toplam') }}{{ th('sc_band','Bant') }}{{ th('sc_conf','Güven') }}{{ th('sc_uncertainty','Belirsizlik') }}{% for c in cols %}{{ th('dim:' ~ c.key, c.title) }}{% endfor %}{{ th('age','Mali tablo yaşı') }}</tr></thead>
+<tbody>
+{% for r in rows %}
+<tr>
+ <td><a href="/hisse/{{ r.ticker }}">{{ r.ticker }}</a></td>
+ <td><a href="/rapor/{{ r.dir }}">{{ r.analysis_date | date }}</a></td>
+ <td><span class="badge g-{{ r.group or 'yok' }}">{{ r.rating | rating }}</span></td>
+ {% if r.has_card %}
+ <td class="num">{{ r.sc_total }}</td>
+ <td>{% if r.sc_band %}<span class="badge {{ 'err' if r.sc_band == 'Veri yetersiz' else 'b-' ~ (r.sc_band | replace(' ', '-')) }}">{{ r.sc_band }}</span>{% endif %}</td>
+ <td>{% if r.sc_conf %}<span class="badge c-{{ r.sc_conf }}">{{ r.sc_conf }}</span>{% else %}–{% endif %}</td>
+ <td class="num">{{ ('±' ~ r.sc_uncertainty) if r.sc_uncertainty else '–' }}</td>
+ {% for c in cols %}<td class="num">{% if c.key in r.dims %}{{ '%+d' % r.dims[c.key] }}{% else %}<span class="muted">–</span>{% endif %}</td>{% endfor %}
+ <td class="num">{{ (r.age ~ ' gün') if r.age is not none else '–' }}</td>
+ {% else %}
+ <td colspan="{{ 4 + cols|length }}" class="muted">skor yok</td><td class="muted">–</td>
+ {% endif %}
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

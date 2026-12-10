@@ -15,6 +15,10 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+import csv
+import io
+
+from . import dbindex
 from . import reports as reports_mod
 from . import textutil, tracking
 from .config import Config, check_bind, from_env, keys_present
@@ -460,12 +464,39 @@ def create_app(cfg: Config | None = None, prices=None, fetch_text=None, mcp_call
         ra, rb = reports_mod.get_report(db, a), reports_mod.get_report(db, b)
         if not ra or not rb:
             return render(request, "yok.html", request.state.sess, status=404, what="Karşılaştırılacak rapor")
-        return render(request, "karsilastir.html", request.state.sess, a=report_ctx(ra), b=report_ctx(rb))
+        ds = dbindex.dim_scores(db, [a, b])
+        keys: dict = {}
+        for d in (ds[a], ds[b]):
+            for k, v in d.items():
+                keys.setdefault(k, v["title"] or k)
+        dim_rows = []
+        for k, title in keys.items():
+            x, y = ds[a].get(k), ds[b].get(k)
+            sa = x["score"] if x and x["assessable"] else None
+            sb = y["score"] if y and y["assessable"] else None
+            ca = x["contribution"] if x and x["assessable"] else None
+            cb = y["contribution"] if y and y["assessable"] else None
+            dim_rows.append({"key": k, "title": title, "sa": sa, "sb": sb, "ca": ca, "cb": cb,
+                             "ds": (sb - sa) if sa is not None and sb is not None else None,
+                             "dc": (cb - ca) if ca is not None and cb is not None else None})
+        ma, mb = dbindex.metrics_of(db, a), dbindex.metrics_of(db, b)
+        met_rows = [{"key": k, "va": ma[k]["value"], "vb": mb[k]["value"], "ra": ma[k]["raw"], "rb": mb[k]["raw"],
+                     "diff": mb[k]["value"] - ma[k]["value"]}
+                    for k in ma if k in mb and not k.startswith(("kosu:", "kapsam:"))]
+        sa_, sb_ = dbindex.sections_of(db, a), dbindex.sections_of(db, b)
+        sec_rows = [{"section": k, "title": (sa_.get(k) or sb_.get(k))["title"], "a": sa_.get(k), "b": sb_.get(k)}
+                    for k in sorted(set(sa_) | set(sb_))]
+        va, vb = ra.get("sc_version"), rb.get("sc_version")
+        warn = None
+        if (va is None) != (vb is None) or (va is not None and va != vb):
+            warn = "Bu iki rapor farklı skor kartı sürümlerinde (ya da biri skor kartsız); puan farkları doğrudan karşılaştırılamayabilir."
+        return render(request, "karsilastir.html", request.state.sess, a=report_ctx(ra), b=report_ctx(rb), dim_rows=dim_rows,
+                      met_rows=met_rows, sec_rows=sec_rows, version_warn=warn)
 
     # ------------------------------------------------------------------- arşiv
     @app.get("/arsiv", response_class=HTMLResponse)
     def archive(request: Request, ticker: str = "", market: str = "", karar: str = "", bas: str = "", bit: str = "",
-                sirala: str = "created_at", yon: str = "azalan", gizli: str = "", bant: str = "", guven: str = ""):
+                sirala: str = "created_at", yon: str = "azalan", gizli: str = "", bant: str = "", guven: str = "", ara: str = ""):
         reports_mod.scan(db, cfg.reports_dir)
         rows = reports_mod.list_reports(db, ticker=ticker.strip().upper() or None, market=market or None, group=karar or None,
                                         start=bas or None, end=bit or None, include_hidden=bool(gizli), sort=sirala, desc=yon != "artan",
@@ -474,8 +505,59 @@ def create_app(cfg: Config | None = None, prices=None, fetch_text=None, mcp_call
         for r in rows:
             r["verdict"] = verdicts.get(r["dir"])
         return render(request, "arsiv.html", request.state.sess, rows=rows, f={"ticker": ticker, "market": market, "karar": karar, "bas": bas,
-                      "bit": bit, "sirala": sirala, "yon": yon, "gizli": gizli, "bant": bant, "guven": guven},
+                      "bit": bit, "sirala": sirala, "yon": yon, "gizli": gizli, "bant": bant, "guven": guven, "ara": ara},
+                      hits=dbindex.search(db, ara) if ara.strip() else None,
                       single=ticker.strip().upper() or None, bands=reports_mod.BAND_ORDER, confs=("Yüksek", "Orta", "Düşük"))
+
+    # --------------------------------------------------- hisseler arası tablo + CSV
+    def table_ctx(market: str, sirala: str, yon: str):
+        market = market if market in ("bist", "us") else ""
+        cols, rows = dbindex.build_table(db, market or None, sirala, yon == "azalan")
+        return market, cols, rows
+
+    def csv_response(name: str, header: list, rows: list) -> Response:
+        buf = io.StringIO()
+        buf.write("﻿")
+        w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
+        w.writerow(header)
+        for r in rows:
+            w.writerow(["" if v is None else (("'" + v) if isinstance(v, str) and v and v[0] in "=+-@" and not v[1:2].isdigit() else v) for v in r])
+        resp = Response(buf.getvalue().encode("utf-8"), media_type="text/csv; charset=utf-8")
+        resp.headers["Content-Disposition"] = f'attachment; filename="{name}"'
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    @app.get("/tablo", response_class=HTMLResponse)
+    def table_page(request: Request, piyasa: str = "", sirala: str = "ticker", yon: str = "artan"):
+        reports_mod.scan(db, cfg.reports_dir)
+        market, cols, rows = table_ctx(piyasa, sirala, yon)
+        return render(request, "tablo.html", request.state.sess, cols=cols, rows=rows,
+                      f={"piyasa": market, "sirala": sirala, "yon": yon})
+
+    @app.get("/api/tablo.csv")
+    def table_csv(piyasa: str = "", sirala: str = "ticker", yon: str = "artan"):
+        reports_mod.scan(db, cfg.reports_dir)
+        market, cols, rows = table_ctx(piyasa, sirala, yon)
+        header = ["Hisse", "Piyasa", "Analiz tarihi", "Karar", "Toplam puan", "Bant", "Güven", "Belirsizlik", "Mali tablo yaşı (gün)"] + \
+                 [c["title"] for c in cols]
+        out = [[r["ticker"], "BIST" if r["market"] == "bist" else "ABD", r["analysis_date"],
+                RATING_TR.get((r["rating"] or "").strip().lower(), r["rating"]), r["sc_total"], r["sc_band"], r["sc_conf"],
+                r["sc_uncertainty"], r["age"]] + [r["dims"].get(c["key"]) for c in cols] for r in rows]
+        return csv_response("hisseler.csv", header, out)
+
+    @app.get("/api/rapor-verisi.csv")
+    def report_data_csv():
+        reports_mod.scan(db, cfg.reports_dir)
+        rows = db.all("SELECT r.dir, r.ticker, r.analysis_date, r.rating, r.sc_total, d.key, d.title, d.weight, d.effective_weight, "
+                      "d.score, d.assessable, d.contribution FROM score_dimensions d JOIN reports r ON r.dir=d.dir "
+                      "WHERE r.hidden=0 ORDER BY r.created_at, r.dir, d.rowid")
+        header = ["Rapor", "Hisse", "Analiz tarihi", "Karar", "Toplam puan", "Boyut anahtarı", "Boyut", "Ağırlık", "Etkin ağırlık",
+                  "Puan", "Değerlendirilebilir", "Katkı"]
+        out = [[r["dir"], r["ticker"], r["analysis_date"], RATING_TR.get((r["rating"] or "").strip().lower(), r["rating"]),
+                r["sc_total"], r["key"], r["title"], r["weight"], r["effective_weight"], r["score"],
+                "evet" if r["assessable"] else "hayır", r["contribution"]] for r in rows]
+        return csv_response("rapor-verisi.csv", header, out)
 
     # -------------------------------------------------------------------- takip
     @app.get("/takip", response_class=HTMLResponse)
@@ -520,7 +602,13 @@ def create_app(cfg: Config | None = None, prices=None, fetch_text=None, mcp_call
         code, market = split_symbol(t)
         sym = store.get(code, market)
         versions = sorted({r["sc_version"] for r in runs if r.get("sc_version") is not None})
-        return render(request, "hisse.html", request.state.sess, ticker=t, stock_name=(sym or {}).get("name", ""), runs=runs, versions=versions,
+        ds = dbindex.dim_scores(db, [r["dir"] for r in runs])
+        dim_cols: dict = {}
+        for r in runs:
+            r["dims"] = {k: d["score"] for k, d in ds[r["dir"]].items() if d["assessable"]}
+            for k, d in ds[r["dir"]].items():
+                dim_cols.setdefault(k, d["title"] or k)
+        return render(request, "hisse.html", request.state.sess, ticker=t, stock_name=(sym or {}).get("name", ""), runs=runs, versions=versions, dim_cols=dim_cols,
                       same_day={d for d in {r["analysis_date"] for r in runs} if sum(1 for r in runs if r["analysis_date"] == d) > 1})
 
     # ------------------------------------------------------------ sistem / ayar
