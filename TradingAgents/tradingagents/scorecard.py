@@ -363,7 +363,8 @@ def data_confidence(coverage_rows: list[dict] | None, findings: list[str] | None
 
     Düşük  : two or more core items missing; or three or more dimensions not assessable; or the newest
              statement older than ``STALE_DAYS``.
-    Orta   : (otherwise, at most) one core item missing; a statement item from a backup source; the profile/ratios
+    Orta   : (otherwise, at most) one core item missing; a statement item from a backup source or from the second
+             source (Mynet: "kaynak birincil değil"); the profile/ratios
              item partial or not from Borsa MCP on a BIST symbol; the macro item missing; one or two dimensions
              not assessable; three or more flagged items in "Kontrol edilecekler"; two or more dimensions whose
              evidence numbers are not in the reports; a statement older than ``AGING_DAYS``.
@@ -379,7 +380,9 @@ def data_confidence(coverage_rows: list[dict] | None, findings: list[str] | None
         mid.append(f"Çekirdek veri kalemi alınamadı: {missing[0]}")
     for item in STATEMENTS:
         row = rows.get(item)
-        if row and item not in missing and ("yedek" in str(row.get("status", "")) or "yedeği" in str(row.get("source", ""))):
+        if row and item not in missing and ("ikinci kaynak" in str(row.get("status", "")) or "ikinci kaynak" in str(row.get("source", ""))):
+            mid.append(f"{item} ikinci kaynaktan (Mynet) geldi; kaynak birincil değil")
+        elif row and item not in missing and ("yedek" in str(row.get("status", "")) or "yedeği" in str(row.get("source", ""))):
             mid.append(f"{item} yedek kaynaktan geldi")
     prof = rows.get("Şirket profili ve oranlar")
     if prof and "Şirket profili ve oranlar" not in missing:

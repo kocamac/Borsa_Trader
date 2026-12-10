@@ -13,6 +13,7 @@ from typing import List, Dict, Any, Optional
 from providers.kap_provider import KAPProvider
 from providers.yfinance_provider import YahooFinanceProvider
 from providers.borsapy_provider import BorsapyProvider
+from providers import statement_chain
 # from providers.mynet_provider import MynetProvider # Mynet provider is now fully replaced
 from models import (
     YFinancePeriodEnum,
@@ -439,43 +440,22 @@ class BorsaApiClient:
 
     async def get_bilanco(self, ticker_kodu: str, period_type: str, last_n: int = None) -> Dict[str, Any]:
         """
-        Fetches balance sheet from borsapy (primary source).
-        Falls back to Yahoo Finance if borsapy fails.
+        Balance sheet: borsapy (İş Yatırım) -> Mynet -> Yahoo Finance, within a time budget
+        (providers/statement_chain.py). The answer's ``kaynak`` names the source that really served it.
         """
-        result = await self.borsapy_provider.get_bilanco(ticker_kodu, period_type, last_n)
-
-        # If borsapy fails or returns no data, fallback to Yahoo Finance
-        if result.get("error") or len(result.get("tablo", [])) == 0:
-            logger.warning(f"borsapy bilanco failed for {ticker_kodu}, using Yahoo Finance fallback")
-            return await self.yfinance_provider.get_bilanco(ticker_kodu, period_type)
-
-        return result
+        return await statement_chain.fetch_statement(self, "balance", ticker_kodu, period_type, last_n)
 
     async def get_kar_zarar(self, ticker_kodu: str, period_type: str, last_n: int = None) -> Dict[str, Any]:
         """
-        Fetches income statement from borsapy (primary source).
-        Falls back to Yahoo Finance if borsapy fails.
+        Income statement: borsapy (İş Yatırım) -> Mynet -> Yahoo Finance, within a time budget.
         """
-        result = await self.borsapy_provider.get_kar_zarar(ticker_kodu, period_type, last_n)
-
-        if result.get("error") or len(result.get("tablo", [])) == 0:
-            logger.warning(f"borsapy kar/zarar failed for {ticker_kodu}, using Yahoo Finance fallback")
-            return await self.yfinance_provider.get_kar_zarar(ticker_kodu, period_type)
-
-        return result
+        return await statement_chain.fetch_statement(self, "income", ticker_kodu, period_type, last_n)
 
     async def get_nakit_akisi(self, ticker_kodu: str, period_type: str, last_n: int = None) -> Dict[str, Any]:
         """
-        Fetches cash flow statement from borsapy (primary source).
-        Falls back to Yahoo Finance if borsapy fails.
+        Cash flow statement: borsapy (İş Yatırım) -> Yahoo Finance (Mynet has no cash flow page).
         """
-        result = await self.borsapy_provider.get_nakit_akisi(ticker_kodu, period_type, last_n)
-
-        if result.get("error") or len(result.get("tablo", [])) == 0:
-            logger.warning(f"borsapy nakit akışı failed for {ticker_kodu}, using Yahoo Finance fallback")
-            return await self.yfinance_provider.get_nakit_akisi(ticker_kodu, period_type)
-
-        return result
+        return await statement_chain.fetch_statement(self, "cashflow", ticker_kodu, period_type, last_n)
 
     # ========== YAHOO FINANCE (Backup) ==========
 

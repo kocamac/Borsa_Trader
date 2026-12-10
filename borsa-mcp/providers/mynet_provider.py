@@ -3,6 +3,7 @@ Mynet Provider
 This module is responsible for all interactions with Mynet Finans,
 including scraping URLs, real-time data, and financial statements.
 """
+import asyncio
 import httpx
 import logging
 import time
@@ -13,6 +14,7 @@ from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
 from typing import List, Optional, Dict, Any
 from markitdown import MarkItDown
+from providers import mynet_statements as stmts
 from models import (
     SirketGenelBilgileri, Istirak, Ortak, Yonetici, 
     PiyasaDegeri, BilancoKalemi, MevcutDonem, KarZararKalemi,
@@ -30,6 +32,7 @@ class MynetProvider:
         self._ticker_to_url: Dict[str, str] = {}
         self._last_fetch_time: float = 0
         self._markitdown = MarkItDown()
+        self._statement_failed: Dict[str, float] = {}   # ticker -> monotonic time of the last failed statement attempt
         
     async def _fetch_ticker_urls(self) -> Optional[Dict[str, str]]:
         try:
@@ -435,6 +438,109 @@ class MynetProvider:
             logger.exception(f"Error parsing P/L statement for {ticker_upper}")
             return {"error": f"An unexpected error occurred: {e}"}
     
+    STATEMENT_FAILURE_TTL = 30 * 60   # the same "asked and it did not deliver" window the client keeps (30 min)
+
+    async def get_statement_table(
+        self,
+        ticker_kodu: str,
+        kind: str,
+        period_type: str,
+        last_n: Optional[int] = None,
+        *,
+        budget_s: float = 40.0,
+        delay_s: float = 1.0,
+        reference: Optional[Dict[str, float]] = None,
+    ) -> Dict[str, Any]:
+        """A balance sheet (``kind="balance"``) or income statement (``"income"``) as the server's common table.
+
+        One attempt per symbol: the period list page, then one page per period (at most 8), strictly one
+        after another with ``delay_s`` between requests. Nothing is retried; a failed page leaves that period
+        out (reported in ``uyarilar``) and a failure of the first pages ends the attempt and is remembered for
+        30 minutes. ``budget_s`` bounds the whole attempt; periods that do not fit are left out the same way.
+        Returns ``{"tablo": [...], "kaynak": "mynet", "uyarilar": [...]}`` or ``{"error": ...}``.
+
+        For the income statement ``reference`` (the balance sheet's net profit per period, see
+        ``mynet_statements.reference_net_income``) is required: columns whose net profit does not match it
+        are dropped, and without it nothing is returned.
+        """
+        ticker = ticker_kodu.upper()
+        if kind not in ("balance", "income"):
+            return {"error": f"mynet has no {kind} statement"}
+        failed_at = self._statement_failed.get(ticker)
+        if failed_at is not None and time.monotonic() - failed_at < self.STATEMENT_FAILURE_TTL:
+            return {"error": "mynet statements skipped: the last attempt for this symbol failed less than 30 minutes ago"}
+        if kind == "income" and not reference:
+            return {"error": "mynet income statement needs the balance sheet net profit to verify against"}
+
+        deadline = time.monotonic() + budget_s
+        page = "bilanco" if kind == "balance" else "karzarar"
+        quarterly = (period_type or "").lower().startswith("q")
+        warnings: List[str] = []
+        first_request = True
+
+        async def fetch(url: str) -> bytes:
+            nonlocal first_request
+            if not first_request and delay_s > 0:
+                await asyncio.sleep(delay_s)
+            first_request = False
+            response = await asyncio.wait_for(self._http_client.get(url), timeout=max(1.0, deadline - time.monotonic()))
+            response.raise_for_status()
+            return response.content
+
+        def fail(message: str) -> Dict[str, Any]:
+            self._statement_failed[ticker] = time.monotonic()
+            logger.warning("Mynet %s for %s: %s", kind, ticker, message)
+            return {"error": message}
+
+        try:
+            listed_at = self._last_fetch_time
+            url_map = await asyncio.wait_for(self.get_url_map(), timeout=max(1.0, deadline - time.monotonic()))
+            if self._last_fetch_time != listed_at:
+                first_request = False   # the stock list page was just fetched: keep the pause before the next request
+            if ticker not in url_map:
+                return fail("Mynet Finans page for the specified ticker could not be found.")
+            options = stmts.parse_period_options(await fetch(f"{url_map[ticker]}{page}/"))
+            periods = stmts.select_periods(options, period_type, last_n)
+            if not periods:
+                return fail("Mynet lists no statement period for this symbol")
+
+            columns: Dict[str, Dict[str, float]] = {}
+            mixed_basis = set()
+            for i, option in enumerate(periods):
+                label = stmts.period_label(option.year, option.month, quarterly)
+                if i > 0 and time.monotonic() + delay_s + 2.0 > deadline:
+                    warnings.append(f"mynet {label} ve daha eski dönemler süre bütçesine sığmadı")
+                    break
+                try:
+                    rows = stmts.parse_rows(await fetch(option.url))
+                except Exception as exc:  # noqa: BLE001  one period failing leaves that period out
+                    if i == 0:
+                        return fail(f"newest period could not be read: {exc}")
+                    warnings.append(f"mynet {label} dönemi okunamadı ({type(exc).__name__})")
+                    continue
+                if not rows:
+                    if i == 0:
+                        return fail("newest period page had no statement content")
+                    warnings.append(f"mynet {label} dönemi boş geldi")
+                    continue
+                if stmts.is_bank_layout(rows, kind):
+                    return fail("bank layout (not mapped; left to the next source)")
+                columns[label] = stmts.convert_rows(rows, kind)
+                mixed_basis.add(option.consolidated)
+        except asyncio.TimeoutError:
+            return fail("time budget exhausted before the newest period was read")
+        except Exception as exc:  # noqa: BLE001
+            return fail(f"{type(exc).__name__}: {exc}")
+
+        if kind == "income":
+            columns, check_warnings = stmts.check_net_income(columns, reference)
+            warnings += check_warnings
+        if not columns:
+            return fail("no period passed the checks")
+        if len(mixed_basis) > 1:
+            warnings.append("mynet: dönemlerin bir kısmı konsolide, bir kısmı konsolide olmayan tablodan geldi")
+        return {"tablo": stmts.build_table(columns), "kaynak": stmts.SOURCE, "uyarilar": warnings}
+
     async def get_endeks_listesi(self) -> List[EndeksBilgisi]:
         """
         Fetches BIST indices list from Mynet Finans endeks page and parses HTML table.

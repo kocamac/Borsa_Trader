@@ -110,6 +110,25 @@ def _levels(final_state: dict, price: float | None) -> list[str]:
     return out
 
 
+def _statement_source_name(row: dict) -> str:
+    text = f"{row.get('status', '')} {row.get('source', '')}"
+    if "ikinci kaynak" in text:
+        return "Mynet"
+    if "yedek" in text:
+        return "Yahoo"
+    return "İş Yatırım"
+
+
+def _mixed_statement_sources(rows: dict) -> list[str]:
+    """One line when the balance sheet, income statement and cash flow did not all come from the same source."""
+    parts = {item: _statement_source_name(rows[item]) for item in ("Bilanço", "Gelir tablosu", "Nakit akışı")
+             if item in rows and not str(rows[item].get("status", "")).startswith(("ulaşılamadı", "yok"))}
+    if len(set(parts.values())) <= 1:
+        return []
+    detail = "; ".join(f"{item.lower()}: {name}" for item, name in parts.items())
+    return [f"Mali tablolar karışık kaynaktan geldi ({detail}) — kaynaklar karışık, tablolar arası oranlar dikkatle okunmalı."]
+
+
 def _coverage(final_state: dict, ticker: str) -> list[str]:
     rows = {r.get("item"): r for r in (final_state.get("data_coverage") or [])}
     bist = (ticker or "").upper().endswith(".IS")
@@ -121,10 +140,13 @@ def _coverage(final_state: dict, ticker: str) -> list[str]:
         status, source = str(row.get("status", "")), str(row.get("source", ""))
         if status.startswith(("ulaşılamadı", "yok")):
             out.append(f"{item}: veri gelmedi ({status}; denenen: {source}). Bu kaleme dayanan yorumlar eksik veriyle yazıldı.")
+        elif "ikinci kaynak" in status or "ikinci kaynak" in source:
+            out.append(f"{item}: İş Yatırım yerine Mynet'ten geldi (ikinci kaynak; birincil değil).")
         elif "yedek" in status or "yedeği" in source:
             out.append(f"{item}: yedek kaynaktan geldi ({source}).")
         elif bist and not source.startswith("Borsa MCP"):
             out.append(f"{item}: Borsa MCP yerine {source} kaynağından geldi.")
+    out += _mixed_statement_sources(rows)
     macro = rows.get("Makro göstergeler")
     if macro and "kısmen" in str(macro.get("status", "")):
         missing = list(dict.fromkeys(macro.get("missing") or []))

@@ -12,6 +12,8 @@ import logging
 
 from borsapy.exceptions import DataNotAvailableError
 
+from providers import statement_chain
+
 from models.unified_base import (
     MarketType, StatementType, PeriodType, DataType, RatioSetType, ExchangeType
 )
@@ -1502,28 +1504,35 @@ class MarketRouter:
             if statement_type in [StatementType.CASHFLOW, StatementType.ALL]:
                 types_to_fetch.append(("cashflow", self._client.get_nakit_akisi))
 
-            for stmt_name, fetch_func in types_to_fetch:
-                try:
-                    result = await fetch_func(symbol, period_str, last_n)
-                    if result and result.get("tablo"):
-                        tablo = result["tablo"]
-                        periods_list = []
-                        data_dict = {}
-                        if tablo:
-                            periods_list = sorted([k for k in tablo[0].keys() if k != "Kalem"], reverse=True)
-                            for row in tablo:
-                                item_name = row.get("Kalem", "Unknown")
-                                data_dict[item_name] = [row.get(p) for p in periods_list]
-                        statements.append({
-                            "symbol": symbol.upper(),
-                            "statement_type": stmt_name,
-                            "period": period.value if hasattr(period, 'value') else str(period),
-                            "periods": periods_list,
-                            "data": data_dict,
-                            "currency": "TRY"
-                        })
-                except Exception as e:
-                    warnings.append(f"Failed to fetch {stmt_name}: {str(e)}")
+            budget_token = statement_chain.start_budget()   # one time budget for the symbol's three statements
+            try:
+                for stmt_name, fetch_func in types_to_fetch:
+                    try:
+                        result = await fetch_func(symbol, period_str, last_n)
+                        if result and result.get("tablo"):
+                            tablo = result["tablo"]
+                            periods_list = []
+                            data_dict = {}
+                            if tablo:
+                                periods_list = sorted([k for k in tablo[0].keys() if k != "Kalem"], reverse=True)
+                                for row in tablo:
+                                    item_name = row.get("Kalem", "Unknown")
+                                    data_dict[item_name] = [row.get(p) for p in periods_list]
+                            statements.append({
+                                "symbol": symbol.upper(),
+                                "statement_type": stmt_name,
+                                "period": period.value if hasattr(period, 'value') else str(period),
+                                "periods": periods_list,
+                                "data": data_dict,
+                                "currency": "TRY",
+                                # which source really served THIS table (borsapy / mynet / yfinance)
+                                "source": result.get("kaynak") or "borsapy",
+                            })
+                            warnings += [f"{stmt_name}: {w}" for w in (result.get("uyarilar") or [])]
+                    except Exception as e:
+                        warnings.append(f"Failed to fetch {stmt_name}: {str(e)}")
+            finally:
+                statement_chain.end_budget(budget_token)
 
         elif market == MarketType.US:
             types_to_fetch = []
@@ -1563,6 +1572,17 @@ class MarketRouter:
             "warnings": warnings
         }
 
+    @staticmethod
+    def _statements_source(statements: List[Dict[str, Any]], default: str) -> str:
+        """Metadata ``source``: the one source of every table, or the sources joined with "+" when they differ
+        (each table also carries its own ``source``)."""
+        seen: List[str] = []
+        for stmt in statements:
+            name = stmt.get("source")
+            if name and name not in seen:
+                seen.append(name)
+        return "+".join(seen) if seen else default
+
     async def get_financial_statements(
         self,
         symbols: Union[str, List[str]],
@@ -1582,7 +1602,9 @@ class MarketRouter:
             )
             return {
                 "metadata": self._create_metadata(
-                    market, symbol_list, source, warnings=single_result["warnings"]
+                    market, symbol_list,
+                    self._statements_source(single_result["statements"], source),
+                    warnings=single_result["warnings"]
                 ),
                 "statements": single_result["statements"]
             }

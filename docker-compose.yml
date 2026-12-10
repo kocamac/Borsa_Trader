@@ -15,6 +15,14 @@ services:
       - PORT=8000
       - LOG_LEVEL=info
       - EVDS_API_KEY=${EVDS_API_KEY:-}
+      # Mali tablo zinciri (hepsi isteğe bağlı; boş = varsayılan): birincil kaynak / Mynet / toplam süre bütçeleri (sn).
+      - BORSA_STATEMENT_PRIMARY_BUDGET_S=${BORSA_STATEMENT_PRIMARY_BUDGET_S:-}
+      - BORSA_STATEMENT_MYNET_BUDGET_S=${BORSA_STATEMENT_MYNET_BUDGET_S:-}
+      - BORSA_STATEMENT_TOTAL_BUDGET_S=${BORSA_STATEMENT_TOTAL_BUDGET_S:-}
+      # 0 = Mynet adımını kapat. YALNIZ TEST: BORSA_TEST_PRIMARY_DOWN=1 birincil kaynağı hiç sormadan "başarısız" sayar;
+      # normal çalışmada boş kalır.
+      - BORSA_MYNET_STATEMENTS=${BORSA_MYNET_STATEMENTS:-}
+      - BORSA_TEST_PRIMARY_DOWN=${BORSA_TEST_PRIMARY_DOWN:-}
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

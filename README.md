@@ -69,8 +69,13 @@ docker compose up -d --build
 ## Bilinen kısıtlar
 
 - Sentiment (StockTwits/Reddit) BIST için boş rapor üretir; yalnız `-Tam` / `--tam` ile eklenir.
-- Mali tablolar İş Yatırım'dan gelir; kaynak yanıt vermezse rapor "Veri kapsamı" tablosunda bunu açıkça yazar ve
-  Yahoo yedeğine düşer. Eski (bayat) tablolar kullanılmaz.
+- Mali tablolar İş Yatırım'dan gelir. Kaynak hata verirse ya da yavaş kalırsa (sunucuda süre bütçesi var) bilanço ve gelir
+  tablosu **Mynet Finans**'tan (ikinci kaynak), Mynet de olmazsa Yahoo'dan gelir; nakit akışının Mynet'te karşılığı yoktur,
+  doğrudan Yahoo'ya düşer. Rapor "Veri kapsamı" tablosunda ve "Kontrol edilecekler" kutusunda her tablonun kaynağını yazar;
+  ikinci kaynaktan ya da Yahoo'dan gelen tablo skor kartında veri güvenini en çok "Orta"ya indirir. Bu tablolar 7 gün değil
+  24 saat saklanır (ertesi gün İş Yatırım yeniden denenir). Bankalar için Mynet kullanılmaz (sayfa biçimi ve konsolidasyon
+  tabanı İş Yatırım'la tutmadı). Yahoo nakit akışı çeyreklik değerdir; İş Yatırım ve Mynet tabloları yılbaşından kümülatiftir.
+  Eski (bayat) tablolar kullanılmaz.
 - Borsa MCP sağlıksızsa analiz Yahoo zinciriyle sürer; kalite ve kapsam düşer.
 - Web arayüzü varsayılan olarak yalnız `127.0.0.1` adresinde dinler. Ağa açmak için `.env` içinde `WEB_BIND=0.0.0.0` ve
   `WEB_PASSWORD` birlikte verilmelidir (parolasız servis açılmaz). Arayüz tek kullanıcılıdır; internete doğrudan açmayın.

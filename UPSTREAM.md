@@ -15,6 +15,9 @@ her klasör, aşağıdaki upstream commit'ine göre değiştirilmiş anlık gör
   - Skor kartı (sabit cetvelli puanlama düğümü, `scorecard.json`): `tradingagents/scorecard.py`, `graph/setup.py`, `agents/state.py`.
   - Rapor çıktıları: `tradingagents/report_html.py`, `reporting.py`; `usage.json` (belirteç kullanımı).
   - Türkiye makro verisi (TÜFE/ÜFE, kur, TCMB EVDS) ve KAP haber/bildirim işleme (satıcı içinde).
+  - Mali tablo ikinci kaynağı (Mynet): tablo başına kaynak okuma (`borsa_mcp.py` `parse_response`), kaynağıyla birlikte
+    saklanan kısa süreli (24 saat) önbellek kaydı (`borsa_cache.py`), karışık kaynak notu ve Yahoo nakit akışı için çeyreklik
+    özet (`borsa_summary.py`), "ikinci kaynak" işareti (`coverage.py`, `consistency.py`, `scorecard.py`); testler `tests/test_borsa_mynet_source.py`.
   - CLI: `cli/guards.py` (koruma denetimleri), `cli/run.py`, `cli/main.py`, `cli/selections.py` (BIST varsayılanları);
     `cli/prompts.py` (konteynerde anahtar eksikse alt klasöre `.env` yazmak yerine kök `.env`'e yönlendiren hata).
   - `default_config.py` (yeni ayarlar), `pyproject.toml` (`mcp>=1.9,<2` bağımlılığı).
@@ -30,6 +33,9 @@ her klasör, aşağıdaki upstream commit'ine göre değiştirilmiş anlık gör
   - Mynet "hisseler" liste işaretlemesine tolerans; `get_news` sağlayıcı hatalarının yüzeye çıkarılması (`providers/mynet_provider.py`).
   - Senkron mali tablo çekimlerinin işçi iş parçacıklarında çalıştırılması; böylece `/health` uzun çekimlerde de yanıt verir (`providers/offload.py` ve ilgili sağlayıcılar).
   - Tüm senkron sağlayıcı çağrılarının (profil, kotasyon, fiyat, kur, fon, takvim) işçi iş parçacığında çalıştırılması; ilgili testler.
+  - Mali tablo zinciri: borsapy (İş Yatırım) → Mynet (bilanço ve gelir tablosu) → Yahoo, birincil kaynak için süre bütçesi,
+    tablo başına gerçek kaynak (`providers/statement_chain.py`, `providers/mynet_statements.py`, `providers/mynet_provider.py`
+    `get_statement_table`, `borsa_client.py`, `providers/market_router.py`); testler `tests/test_mynet_statement*.py`, `tests/test_statement_chain.py`.
 - Sürüm sabitlemeleri: `docker/borsa-mcp.Dockerfile` ve `docker/borsa-mcp.constraints.txt` (upstream `uv.lock`'tan).
 
 ## tradingview-screener (`docker/vendor/tradingview_screener-3.2.1.tar`)

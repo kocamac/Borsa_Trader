@@ -31,6 +31,7 @@ REFRESH_ENV = "BORSA_MCP_REFRESH"
 
 # Time to live per kind of data (brief: Faz 2 / 1).
 STATEMENTS_TTL = timedelta(days=7)
+STATEMENTS_SECONDARY_TTL = timedelta(hours=24)   # a statement set with a table from Mynet or Yahoo: Is Yatirim is retried tomorrow
 RATIOS_TTL = timedelta(hours=24)       # ratios and company profile
 NEWS_TTL = timedelta(minutes=30)       # KAP disclosures
 NEWS_DETAIL_TTL = timedelta(days=30)   # one disclosure's body never changes (key: news_id)

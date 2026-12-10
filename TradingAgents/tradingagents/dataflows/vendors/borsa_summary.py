@@ -29,9 +29,9 @@ INCOME_ROWS = [
     ("Ana ortaklık net kârı", ["Ana Ortaklık Payları"]),
 ]
 CASHFLOW_ROWS = [
-    ("İşletme nakit akışı", ["İşletme Faaliyetlerinden Kaynaklanan Net Nakit"]),
-    ("Yatırım harcaması (sabit sermaye)", ["Sabit Sermaye Yatırımları"]),
-    ("Serbest nakit akımı (kaynağın tanımı)", ["Serbest Nakit Akım"]),
+    ("İşletme nakit akışı", ["İşletme Faaliyetlerinden Kaynaklanan Net Nakit", "Operating Cash Flow"]),
+    ("Yatırım harcaması (sabit sermaye)", ["Sabit Sermaye Yatırımları", "Capital Expenditure"]),
+    ("Serbest nakit akımı (kaynağın tanımı)", ["Serbest Nakit Akım", "Free Cash Flow"]),
 ]
 BALANCE_ROWS = [
     ("Toplam varlıklar", ["TOPLAM VARLIKLAR"]),
@@ -231,18 +231,84 @@ def _balance_block(table: list[list[str]], quarterly: bool) -> list[str]:
     return lines
 
 
-def build(kind: str, tables: dict, quarterly: bool) -> str:
+def _family(raw: str | None) -> str:
+    raw = (raw or "").strip().lower()
+    return "isyatirim" if raw in ("borsapy", "isyatirim") else raw
+
+
+def _latest_value(table: list[list[str]] | None, names: list[str]) -> tuple[tuple[int, int], float] | None:
+    series = _series(table, names) if table and len(table) > 1 else None
+    if not series:
+        return None
+    key = max(series)
+    return key, series[key]
+
+
+def _quarterly_block(table: list[list[str]], rows, what: str) -> list[str]:
+    """A statement whose columns are single quarters (Yahoo's cash flow), not year-to-date figures:
+    nothing is differenced; the quarters are shown as they are and the trailing twelve months are their sum."""
+    present = [(label, s) for label, s in ((label, _series(table, names)) for label, names in rows) if s]
+    if not present:
+        return [f"{what}: hesaplanamadı (tabloda beklenen kalemler yok)"]
+    y, q = max(k for _, s in present for k in s)
+    keys = sorted({k for _, s in present for k in s})[-6:]
+    lines = [f"Son dönem: {y}Q{q}. Birim: milyar TRY. Değerler TEK ÇEYREKTİR (kaynak Yahoo; yılbaşından kümülatif değildir).",
+             "  Kalem | " + " | ".join(f"{a}Q{b}" for a, b in keys)]
+    lines += [f"  {label} | " + " | ".join(_bn(s.get(k)) for k in keys) for label, s in present]
+    last4 = [(y - (q - i < 1), (q - i - 1) % 4 + 1) for i in range(4)]
+    ttm = []
+    for label, s in present:
+        vals = [s.get(k) for k in last4]
+        ttm.append(f"{label} " + (_bn(sum(vals)) if None not in vals else "hesaplanamadı (dört çeyrek yok)"))
+    lines.append(f"Son 12 ay (TTM, {y}Q{q} sonu; son dört çeyreğin toplamı): " + "; ".join(ttm))
+    return lines
+
+
+def _cross_table_note(tables: dict, sources: dict) -> list[str]:
+    """When the three tables did not all come from one source: say whether a ratio that crosses tables
+    (free cash flow margin = free cash flow / revenue) may be formed. It is formed only when the net profit of
+    the balance sheet and of the income statement agree (units and period base are then the same) and the cash flow
+    is year-to-date like the income statement; otherwise it is left out and the reason is written."""
+    families = {k: _family(v) for k, v in sources.items() if k in tables}
+    if len(set(families.values())) <= 1:
+        return []
+    head = "Kaynaklar karışık: tablolar arası türetilen oran (serbest nakit akışı marjı) yalnız birim ve dönem tabanı tutarlıysa üretilir."
+    if families.get("cashflow") == "yfinance":
+        return [head, "  Serbest nakit akışı marjı: üretilmedi (nakit akışı Yahoo'dan çeyreklik, gelir tablosu yılbaşından kümülatif: dönem tabanları farklı)."]
+    bal = _latest_value(tables.get("balance"), ["Dönem Net Kar/Zararı"])
+    inc = _latest_value(tables.get("income"), ["Ana Ortaklık Payları"])
+    if not bal or not inc or bal[0] != inc[0] or abs(bal[1] - inc[1]) > 0.01 * max(abs(bal[1]), abs(inc[1]), 1.0):
+        return [head, "  Serbest nakit akışı marjı: üretilmedi (net kâr bilançoda ve gelir tablosunda tutmadığı için birim ve dönem tutarlılığı doğrulanamadı)."]
+    fcf = _latest_value(tables.get("cashflow"), CASHFLOW_ROWS[2][1])
+    rev = _series(tables["income"], INCOME_ROWS[0][1])
+    if not fcf or not rev or fcf[0] not in rev or not rev[fcf[0]]:
+        return [head, "  Serbest nakit akışı marjı: üretilmedi (serbest nakit akımı ya da hasılat aynı dönem için yok)."]
+    y, q = fcf[0]
+    return [head, f"  Serbest nakit akışı marjı ({y}Q{q}, {_months(q)} kümülatif): {_ratio(fcf[1], rev[fcf[0]])} "
+                  "(net kâr iki tabloda tuttuğu için birimler tutarlı)."]
+
+
+def build(kind: str, tables: dict, quarterly: bool, sources: dict | None = None) -> str:
     """The summary block for one statement (``balance`` / ``income`` / ``cashflow``), headed by
-    :data:`HEADING`. Always returns a block; what cannot be computed says so."""
+    :data:`HEADING`. Always returns a block; what cannot be computed says so.
+
+    ``sources`` (kind -> the server's source name for that table) is optional: without it, or when every table
+    came from İş Yatırım, the block is what it always was. With a table from Yahoo or Mynet it adds what
+    that source needs: Yahoo's cash flow is quarterly (not year-to-date), and a mixed set gets the cross-table note."""
     table = tables.get(kind)
     if not table or len(table) < 2:
         return ""
+    sources = sources or {}
+    if kind == "cashflow" and _family(sources.get("cashflow")) == "yfinance":
+        lines = _quarterly_block(table, CASHFLOW_ROWS, "Nakit akışı") + _cross_table_note(tables, sources)
+        note = "Nakit akışı sütunları Yahoo'dan çeyreklik değerlerdir (yılbaşından kümülatif değil)."
+        return "\n".join([HEADING, note, *lines]) + "\n"
     if kind == "income":
         lines = _flow_block(table, INCOME_ROWS, quarterly, "Gelir tablosu") + _margins(table, quarterly)
         note = ("Gelir tablosu sütunları yılbaşından kümülatiftir; aşağıdaki tek çeyrek ve kıyas "
                 "değerleri bunun hesabıdır.")
     elif kind == "cashflow":
-        lines = _flow_block(table, CASHFLOW_ROWS, quarterly, "Nakit akışı")
+        lines = _flow_block(table, CASHFLOW_ROWS, quarterly, "Nakit akışı") + _cross_table_note(tables, sources)
         note = "Nakit akışı sütunları yılbaşından kümülatiftir."
     elif kind == "balance":
         lines = _balance_block(table, quarterly)

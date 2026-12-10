@@ -287,6 +287,7 @@ class Parsed(NamedTuple):
     error: str | None
     sections: dict   # heading -> its own key/value pairs (a one-row list arrives as a record, not a table)
     table_types: list   # each table's preceding ``statement_type:`` value (None when it had none)
+    table_sources: tuple = ()   # each table's own ``source:`` line after its ``statement_type:`` (None when it had none)
 
 
 _KV = re.compile(r"^([A-Za-z][A-Za-z0-9_]*): ?(.*)$")
@@ -304,7 +305,9 @@ def parse_response(text: str) -> Parsed:
     heading = ""
     tables: list[list[list[str]]] = []
     table_types: list[str | None] = []
+    table_sources: list[str | None] = []
     statement_type: str | None = None
+    statement_source: str | None = None
     current: list[list[str]] | None = None
     for raw in (text or "").splitlines():
         line = raw.rstrip("\r")
@@ -312,7 +315,9 @@ def parse_response(text: str) -> Parsed:
             if line.startswith("```"):
                 tables.append(current)
                 table_types.append(statement_type)
+                table_sources.append(statement_source)
                 statement_type = None
+                statement_source = None
                 current = None
             elif line.strip():
                 current.append(line.split("\t"))
@@ -330,10 +335,13 @@ def parse_response(text: str) -> Parsed:
             sections.setdefault(heading, {}).setdefault(m.group(1), m.group(2).strip())
             if m.group(1) == "statement_type":
                 statement_type = m.group(2).strip()
+            elif m.group(1) == "source" and statement_type is not None:
+                statement_source = m.group(2).strip()   # this table's own source (the server names it per table)
     if current:
         tables.append(current)
         table_types.append(statement_type)
-    return Parsed(kv, tables, kv.get("error"), sections, table_types)
+        table_sources.append(statement_source)
+    return Parsed(kv, tables, kv.get("error"), sections, table_types, tuple(table_sources))
 
 
 def table_or_record(parsed: Parsed, heading: str, key: str) -> list[list[str]]:
@@ -390,11 +398,29 @@ def _src_label(names: list[str], cached_on: str | None) -> str:
 
 
 def _statement_label(raw: str | None) -> str:
-    """How a statement answer's server ``source:`` reads in the header: Is Yatirim, or the server's Yahoo fallback."""
+    """How a statement's source reads in the header: Is Yatirim, Mynet (the second source) or the server's
+    Yahoo fallback. ``mynet, ikinci kaynak`` keeps Mynet visibly apart from the primary source."""
     raw = (raw or "").strip()
     if _statement_source_is_primary(raw):
         return "isyatirim"
+    if raw.lower() in _SECOND_STATEMENT_SOURCES:
+        return f"{raw.lower()}, ikinci kaynak"
     return f"{raw or 'bilinmeyen kaynak'} yedeği"
+
+
+_KIND_NAMES = {"balance": "bilanço", "income": "gelir tablosu", "cashflow": "nakit akışı"}
+_SOURCE_NAMES = {"borsapy": "İş Yatırım", "isyatirim": "İş Yatırım", "mynet": "Mynet (ikinci kaynak)",
+                 "yfinance": "Yahoo (yedek)"}
+
+
+def _sources_are_mixed(sources: dict | None) -> bool:
+    return len({_statement_label(s) for s in (sources or {}).values()}) > 1
+
+
+def _mixed_note(sources: dict) -> str:
+    parts = "; ".join(f"{_KIND_NAMES.get(k, k)}: {_SOURCE_NAMES.get((v or '').lower(), v)}" for k, v in sources.items())
+    return (f"Kaynaklar karışık ({parts}): tablolar arası oranlar dikkatle okunmalı; "
+            "Yahoo nakit akışı çeyreklik değerdir, İş Yatırım ve Mynet tabloları yılbaşından kümülatiftir.")
 
 
 def _src(*parsed: "Parsed", cached_on: str | None = None) -> str:
@@ -706,11 +732,15 @@ class StatementSet(NamedTuple):
     tables: dict            # kind ("balance"/"income"/"cashflow") -> rows, first row is the header
     source: str             # for the header, e.g. "Borsa MCP (isyatirim, önbellek 2026-12-09)"
     cached_on: str | None   # fetch date when it came from the disk cache, else None
+    sources: dict = {}      # kind -> the server's name for that table's source ("borsapy" / "mynet" / "yfinance")
 
 
 # The server names its source ``borsapy`` (it scrapes Is Yatirim) or ``isyatirim``; anything else on a
 # statement answer (``yfinance``) means the server's own fallback filled it in.
 _PRIMARY_STATEMENT_SOURCES = ("borsapy", "isyatirim")
+# Mynet is the server's second source: not the primary, and not "just a backup" either (its figures were
+# measured against Is Yatirim's), so it is labelled apart.
+_SECOND_STATEMENT_SOURCES = ("mynet",)
 
 
 def _statement_source_is_primary(raw: str | None) -> bool:
@@ -728,11 +758,45 @@ def _stored_set(record: dict) -> StatementSet | None:
             return None
         tables[kind] = rows
     on = borsa_cache.fetched_on(record)
-    return StatementSet(tables, _src_label(["isyatirim"], on), on)
+    sources = _record_sources(record, tables)
+    return StatementSet(tables, _src_label(_label_list(sources), on), on, sources)
 
 
-def _live_statement_fetch(ticker: str, code: str, quarterly: bool) -> tuple[dict, str | None, str]:
-    """One live ``statement_type=all`` call: (tables, newest period label, server source)."""
+def _record_sources(record: dict, tables: dict) -> dict:
+    """kind -> source name of a disk record. Records written before the per-table field hold one ``source``."""
+    stored = record.get("sources")
+    fallback = str(record.get("source") or "borsapy")
+    if not isinstance(stored, dict):
+        stored = {}
+    return {kind: str(stored.get(kind) or fallback) for kind in tables}
+
+
+def _label_list(sources: dict) -> list[str]:
+    """The distinct header labels of a set's sources, in table order."""
+    out: list[str] = []
+    for raw in sources.values():
+        label = _statement_label(raw)
+        if label not in out:
+            out.append(label)
+    return out
+
+
+def _record_ttl(record: dict | None):
+    """How long a stored statement record counts as fresh: 7 days when İş Yatırım delivered every table,
+    24 hours when any table came from Mynet or Yahoo (so İş Yatırım is asked again the next day)."""
+    content = record.get("content") if isinstance(record, dict) else None
+    if isinstance(content, dict) and content:
+        sources = _record_sources(record, content)
+        if not all(_statement_source_is_primary(s) for s in sources.values()):
+            return borsa_cache.STATEMENTS_SECONDARY_TTL
+    return borsa_cache.STATEMENTS_TTL
+
+
+def _live_statement_fetch(ticker: str, code: str, quarterly: bool) -> tuple[dict, str | None, str, dict]:
+    """One live ``statement_type=all`` call: (tables, newest period label, server source, kind -> source).
+
+    The server names the source of every table (``source:`` after its ``statement_type:``); an answer
+    without per-table lines (an older server) gives every table the metadata source."""
     args = {"symbol": code, "market": "bist", "period": "quarterly" if quarterly else "annual",
             "statement_type": "all"}
     if quarterly:
@@ -740,6 +804,9 @@ def _live_statement_fetch(ticker: str, code: str, quarterly: bool) -> tuple[dict
     (res,) = call_tools([("get_financial_statements", args)], timeout=STATEMENT_TIMEOUT_SECONDS)
     parsed = _checked(ticker, res, "financial statements")
     tables = {kind: table for kind, table in zip(parsed.table_types, parsed.tables) if kind}
+    meta_source = (parsed.sections.get("metadata") or {}).get("source") or ""
+    own = dict(zip(parsed.table_types, parsed.table_sources or ()))
+    sources = {kind: own.get(kind) or meta_source for kind in tables}
     if not tables:
         raise NoMarketDataError(ticker, _canonical(code), "Borsa MCP returned no statement tables")
     newest_label = None
@@ -751,7 +818,7 @@ def _live_statement_fetch(ticker: str, code: str, quarterly: bool) -> tuple[dict
                 f"Borsa MCP {kind} statement is stale: newest period {table[0][1]} ended {newest}")
         if newest_label is None and len(table[0]) > 1:
             newest_label = table[0][1]
-    return tables, newest_label, (parsed.sections.get("metadata") or {}).get("source") or ""
+    return tables, newest_label, meta_source, sources
 
 
 def _statement_tables(ticker: str, code: str, quarterly: bool) -> StatementSet:
@@ -787,7 +854,7 @@ def _statement_outcome(ticker: str, code: str, quarterly: bool) -> StatementSet:
     name = f"statements_{code}_{'q' if quarterly else 'a'}"
     refresh = borsa_cache.refresh_requested()
     record = borsa_cache.read(name)
-    if not refresh and borsa_cache.fresh(record, borsa_cache.STATEMENTS_TTL):
+    if not refresh and borsa_cache.fresh(record, _record_ttl(record)):
         stored = _stored_set(record)
         if stored:
             return stored
@@ -809,20 +876,21 @@ def _statement_outcome(ticker: str, code: str, quarterly: bool) -> StatementSet:
             return old_record_or(NoMarketDataError(ticker, _canonical(code), reason))
         return old_record_or(VendorUnavailableError(reason))
     try:
-        tables, newest, raw_source = _live_statement_fetch(ticker, code, quarterly)
+        tables, newest, raw_source, sources = _live_statement_fetch(ticker, code, quarterly)
     except VendorUnavailableError as exc:
         borsa_cache.write_failure(name, "unavailable", str(exc))
         return old_record_or(exc)
     except NoMarketDataError as exc:
         borsa_cache.write_failure(name, "nodata", str(exc))
         return old_record_or(exc)
-    if not _statement_source_is_primary(raw_source):
-        # The server's own Yahoo fallback answered: use it now, keep it out of the cache, and
-        # remember that Is Yatirim did not deliver so the next runs do not wait for it again.
-        borsa_cache.write_failure(name, "unavailable", f"server answered from its fallback source ({raw_source or 'unknown'})")
-        return StatementSet(tables, _src_label([_statement_label(raw_source)], None), None)
-    borsa_cache.write(name, {"source": raw_source, "newest_period": newest, "content": tables})
-    return StatementSet(tables, _src_label([_statement_label(raw_source)], None), None)
+    # Whatever the server answered is kept with the source of every table. Tables from Is Yatirim live 7 days;
+    # a set with a table from Mynet or Yahoo only 24 hours (``_record_ttl``), so the next day Is Yatirim is asked again.
+    borsa_cache.write(name, {"source": raw_source, "sources": sources, "newest_period": newest, "content": tables})
+    if not all(_statement_source_is_primary(s) for s in sources.values()):
+        # Is Yatirim did not deliver every table: remember it, so a failed write does not mean asking again at once.
+        borsa_cache.write_failure(name, "unavailable",
+                                  f"server answered from another source ({', '.join(sorted(set(sources.values()))) or 'unknown'})")
+    return StatementSet(tables, _src_label(_label_list(sources), None), None, sources)
 
 
 def _statement(ticker, freq, as_of_date, title, kind) -> str:
@@ -833,6 +901,8 @@ def _statement(ticker, freq, as_of_date, title, kind) -> str:
         return withheld
     found = _statement_tables(ticker, code, str(freq).lower() == "quarterly")
     tables, source = found.tables, found.source
+    if found.sources and kind in found.sources:   # this table's own source, not the set's
+        source = _src_label([_statement_label(found.sources[kind])], found.cached_on)
     table = tables.get(kind)
     if not table or len(table) < 2:
         raise NoMarketDataError(ticker, label, f"Borsa MCP returned no {title.lower()} rows")
@@ -848,14 +918,20 @@ def _statement(ticker, freq, as_of_date, title, kind) -> str:
         rows.append([row[0].strip(), *[c if per_share else _fmt_money(c) for c in cells]])
     if len(rows) < 2:
         raise NoMarketDataError(ticker, label, f"Borsa MCP {title.lower()} had only empty rows")
-    extra = f"\n# {_STATEMENT_NOTES[kind]} Dönem tarihleri, yayın (KAP) tarihi verilmeden dönem etiketiyle gelir; TMS 29 durumu yanıtta belirtilmiyor."
+    note = _STATEMENT_NOTES[kind]
+    if kind == "cashflow" and (found.sources.get(kind) or "").lower() == "yfinance":
+        note = ("Tutarlar milyon TRY; tümü sıfır olan satırlar atıldı. "
+                "Gözlem: bu tablo Yahoo'dan geldi ve sütunlar ÇEYREKLİK değerlerdir (yılbaşından kümülatif değil).")
+    extra = f"\n# {note} Dönem tarihleri, yayın (KAP) tarihi verilmeden dönem etiketiyle gelir; TMS 29 durumu yanıtta belirtilmiyor."
+    if _sources_are_mixed(found.sources):
+        extra += "\n# " + _mixed_note(found.sources)
     quarterly = str(freq).lower() == "quarterly"
     blocks = []
     if kind == "balance":
         note = sector_note(_sector_of(code))
         if note:
             blocks.append(note + "\n")
-    summary = borsa_summary.build(kind, tables, quarterly)
+    summary = borsa_summary.build(kind, tables, quarterly, found.sources or None)
     if summary:
         blocks.append(summary)
     head = _header(f"{title} data", label, f" ({freq})", source=source).rstrip("\n")

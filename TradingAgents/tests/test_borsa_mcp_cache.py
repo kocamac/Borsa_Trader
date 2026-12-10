@@ -70,15 +70,31 @@ def test_statements_expire_after_seven_days(mcp, clock):
 
 
 @pytest.mark.unit
-def test_an_answer_the_server_took_from_yahoo_is_used_but_never_stored(mcp, clock):
+def test_an_answer_the_server_took_from_yahoo_is_kept_with_its_source_for_a_day_only(mcp, clock):
+    # Changed with the Mynet second source: a set from Yahoo/Mynet used to be thrown away after the run;
+    # it is now stored WITH its source and for 24 hours, so the next day Is Yatirim is asked again.
     mcp.reply = ToolResult(ALL3.replace("source: borsapy", "source: yfinance"), False)
     out = bm.get_balance_sheet("KCHOL.IS", "quarterly", None)
     assert "kaynak: Borsa MCP (yfinance yedeği) |" in out and "TOPLAM VARLIKLAR" in out
-    assert _stmt_files() == ["statements_KCHOL_q.fail.json"]      # only the "did not deliver" marker
-    assert not any(n == "statements_KCHOL_q.json" for n in _stmt_files())
+    record = json.loads((borsa_cache.cache_dir() / "statements_KCHOL_q.json").read_text(encoding="utf-8"))
+    assert record["source"] == "yfinance" and record["sources"] == {"balance": "yfinance", "income": "yfinance"}
     bm.clear_statement_cache()
-    with pytest.raises(VendorUnavailableError):                    # and the next run does not ask again
-        bm.get_balance_sheet("KCHOL.IS", "quarterly", None)
+    again = bm.get_balance_sheet("KCHOL.IS", "quarterly", None)       # same day: the disk answers, and says what it holds
+    assert "kaynak: Borsa MCP (yfinance yedeği, önbellek 2026-12-09) |" in again
+    assert len(mcp.calls) == 1
+    clock["advance"](hours=25)                                         # not the 7 days of an Is Yatirim record
+    bm.get_balance_sheet("KCHOL.IS", "quarterly", None)
+    assert len(mcp.calls) == 2
+
+
+@pytest.mark.unit
+def test_a_primary_record_still_lives_seven_days_and_keeps_its_label(mcp, clock):
+    mcp.reply = ToolResult(ALL3, False)
+    bm.get_balance_sheet("KCHOL.IS", "quarterly", None)
+    record = json.loads((borsa_cache.cache_dir() / "statements_KCHOL_q.json").read_text(encoding="utf-8"))
+    assert record["source"] == "borsapy" and set(record["sources"].values()) == {"borsapy"}
+    clock["advance"](days=6)
+    assert "önbellek 2026-12-09" in bm.get_balance_sheet("KCHOL.IS", "quarterly", None)
     assert len(mcp.calls) == 1
 
 

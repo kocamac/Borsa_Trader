@@ -59,6 +59,8 @@ def notes() -> list[str]:
 # ``# Balance Sheet data for X (quarterly) | kaynak: Borsa MCP (isyatirim, önbellek 2026-12-09) | ...``
 _SOURCE_NOTE = re.compile(r"\|\s*kaynak:\s*([^|\n]+?)\s*(?:\||$)", re.MULTILINE)
 BACKUP_MARK = "yedeği"   # the vendor's own fallback source filled the answer in
+SECOND_MARK = "ikinci kaynak"   # Borsa MCP's second source (Mynet) filled a statement in. Its status also says "yedek", so
+                                # every reader that flags backups (the web interface included) flags it too
 
 
 def source_detail(result) -> str | None:
@@ -191,7 +193,9 @@ def summary(calls: list[dict] | None = None) -> list[dict]:
                     sources.append(name)
             sources = _merge_details(sources)
             backup = any(BACKUP_MARK in s for s in sources)
-            status = ARRIVED + (" (yedek kaynak)" if backup else "") + (" (kısmen)" if partial else "")
+            second = any(SECOND_MARK in s for s in sources)
+            status = (ARRIVED + (" (yedek kaynak)" if backup else " (ikinci kaynak, yedek)" if second else "")
+                      + (" (kısmen)" if partial else ""))
             row = {"item": label, "source": " → ".join(sources), "status": status}
             if partial:
                 row["missing"] = ([c["subject"] for c in mine if c["status"] != ARRIVED and c.get("subject")]
