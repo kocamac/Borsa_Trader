@@ -21,8 +21,8 @@ sunucusunu (İş Yatırım, KAP, TCMB EVDS verileri) birleştirir; Türkçe bir 
 **Windows (PowerShell):**
 
 ```powershell
-git clone <depo-adresi> borsa-trader
-cd borsa-trader
+git clone https://github.com/kocamac/Borsa_Trader.git Borsa_Trader
+cd Borsa_Trader
 Copy-Item .env.example .env      # .env dosyasını açıp anahtarlarını yazın
 docker compose up -d
 ```
@@ -30,7 +30,7 @@ docker compose up -d
 **Mac / Linux:**
 
 ```sh
-git clone <depo-adresi> borsa-trader && cd borsa-trader
+git clone https://github.com/kocamac/Borsa_Trader.git Borsa_Trader && cd Borsa_Trader
 cp .env.example .env             # .env dosyasını açıp anahtarlarını yazın
 docker compose up -d
 ```
