@@ -521,7 +521,7 @@ def create_app(cfg: Config | None = None, prices=None, fetch_text=None, mcp_call
         w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
         w.writerow(header)
         for r in rows:
-            w.writerow(["" if v is None else (("'" + v) if isinstance(v, str) and v and v[0] in "=+-@" and not v[1:2].isdigit() else v) for v in r])
+            w.writerow(["" if v is None else (str(v).replace(".", ",") if isinstance(v, float) else ("'" + v) if isinstance(v, str) and v and v[0] in "=+-@" and not v[1:2].isdigit() else v) for v in r])
         resp = Response(buf.getvalue().encode("utf-8"), media_type="text/csv; charset=utf-8")
         resp.headers["Content-Disposition"] = f'attachment; filename="{name}"'
         resp.headers["X-Content-Type-Options"] = "nosniff"

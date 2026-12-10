@@ -207,6 +207,7 @@ def test_new_pages_and_csv(env):
     lines = csv2.content.decode("utf-8-sig").strip().split("\r\n")
     sc = json.loads((SAMPLE / "scorecard.json").read_text(encoding="utf-8"))
     assert len(lines) == 1 + 2 * len(sc["dimensions"])
+    assert ";20,0;" in csv2.content.decode("utf-8-sig")             # ondalık virgül: Türkçe Excel sayı olarak okur
 
 
 def test_new_pages_require_password(env):
