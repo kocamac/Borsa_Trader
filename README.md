@@ -59,6 +59,18 @@ Bir koşu yaklaşık **7-9 dakika** sürer ve yaklaşık **200-250 bin token** h
 bu **≈ 0,85 $** eder. `-Ekonomik` daha ucuzdur, kalite biraz düşer. Soğuk önbellekte İş Yatırım mali tabloları
 birkaç dakika sürebilir; ikinci koşuda önbellekten gelir.
 
+
+### Toplu koşu
+
+Birden çok hisseyi sırayla, gözetimsiz analiz etmek için: `.\toplu.ps1 -Hisseler ASTOR,FROTO,AEFES` (ya da
+`-Dosya liste.txt`; `-US`, `-Ad`, `-Bekle` (varsayılan 30 sn), `-AzamiHata` (art arda hata sınırı, varsayılan 3),
+`-YenidenDene`, `-Kuru` = yalnız plan). Her hisse için `analiz.ps1 -NoOpen` çağrılır; durum `data\toplu\<Ad>\durum.json`
+ve `toplu.log` dosyalarına, kısa tablo `ozet.md` dosyasına yazılır. Aynı `-Ad` ile yeniden çalıştırınca biten hisseler
+atlanır; bugün tamamlanmış (skor kartı olan) raporu bulunan hisse yeniden koşulmaz. **Süre ve maliyet:** hisse başına
+≈ 7-9 dk ve ≈ 0,85 $; 15 hisse ≈ 2 saat ve ≈ 13 $. Koşular sıralıdır, paralel değildir. Mac / Linux karşılığı
+`./toplu.sh --hisseler ASTOR,FROTO` (**denenmedi**, yalnız `bash -n` ile sözdizimi doğrulandı).
+Testler: `powershell -NoProfile -ExecutionPolicy Bypass -File tests\toplu.test.ps1` (sahte docker; LLM çağrısı yok).
+
 ## Güncelleme
 
 ```sh
